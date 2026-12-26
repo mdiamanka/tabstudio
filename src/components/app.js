@@ -1,25 +1,45 @@
 let allTabs = [];
 
+function copyTab(id, btn) {
+  const tab = allTabs.find(t => t.id === id);
+  if (!tab) return;
+  navigator.clipboard.writeText(tab.tab).then(() => {
+    const oldText = btn.textContent;
+    btn.textContent = "Copié !";
+    setTimeout(() => (btn.textContent = oldText), 1500);
+  });
+}
+
+function toggleCard(id) {
+  const body = document.getElementById(`body-${id}`);
+  if (body) body.classList.toggle("hidden");
+}
+
 function renderTabs(list) {
   const container = document.getElementById("tabs-container");
   if (!list.length) {
-    container.innerHTML = "<p>Aucune tablature trouvée.</p>";
+    container.innerHTML = "<p style='color:#6b7280;'>Aucune tablature ne correspond à ta recherche.</p>";
     return;
   }
 
   container.innerHTML = list.map(tab => `
-    <article style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:1.25rem; margin-bottom:1rem;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="margin:0;">${tab.title}</h2>
-        <span style="font-size:0.85rem; background:#e5e7eb; padding:0.2rem 0.6rem; border-radius:999px;">${tab.category}</span>
+    <article class="card">
+      <div class="card-header" onclick="toggleCard('${tab.id}')">
+        <h2>${tab.title}</h2>
+        <span class="badge">${tab.category}</span>
       </div>
-      <p style="margin:0.5rem 0; color:#4b5563;">
-        <strong>Instrument :</strong> ${tab.instrument} |
-        <strong>Accordage :</strong> ${tab.tuning} |
-        <strong>Tempo :</strong> ${tab.tempo} BPM
-      </p>
-      <p style="margin:0.5rem 0;"><strong>Notes :</strong> ${tab.notes.join(" – ")}</p>
-      <pre style="background:#111827; color:#f9fafb; padding:0.9rem; border-radius:6px; overflow-x:auto; font-size:0.9rem; line-height:1.4;">${tab.tab}</pre>
+      <div id="body-${tab.id}" class="card-body">
+        <p class="meta">
+          <strong>Instrument :</strong> ${tab.instrument} •
+          <strong>Accordage :</strong> ${tab.tuning} •
+          <strong>Tempo :</strong> ${tab.tempo} BPM
+        </p>
+        <p class="notes"><strong>Notes :</strong> ${tab.notes.join(" – ")}</p>
+        <div class="tab-wrapper">
+          <button class="copy-btn" onclick="copyTab('${tab.id}', this)">Copier</button>
+          <pre>${tab.tab}</pre>
+        </div>
+      </div>
     </article>
   `).join("");
 }
