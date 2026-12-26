@@ -1,0 +1,9 @@
+[
+  {
+    "id": "1",
+    "title": "Gamme de Do Majeur (C Major)",
+    "instrument": "Guitar",
+    "tuning": "E A D G B E",
+    "notes": ["C", "D", "E", "F", "G", "A", "B"]
+  }
+]
