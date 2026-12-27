@@ -315,6 +315,25 @@
 
 </style>
 
+
+<style id="alphatab-note-highlight">
+  /* Note en cours de lecture : couleur bien visible */
+  .at-highlight * {
+    fill: #e11d48 !important;
+    stroke: #e11d48 !important;
+  }
+
+  /* Curseur de temps (beat) : plus fin et discret */
+  .at-cursor-beat {
+    background: rgba(225, 29, 72, 0.25) !important;
+    width: 3px !important;
+  }
+
+  /* Mesure active (bar) : fond léger pour se repérer sans gêner la lecture */
+  .at-cursor-bar {
+    background: rgba(59, 130, 246, 0.12) !important;
+  }
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -388,7 +407,7 @@
     const container = document.getElementById("alphaTab");
     const api = new alphaTab.AlphaTabApi(container, {
       core: {
-        engine: "html5",
+        engine: "svg",
         logLevel: 1
       },
       display: {
