@@ -318,9 +318,18 @@
 
 <style id="alphatab-note-highlight">
   /* Note en cours de lecture : couleur bien visible */
-  .at-highlight * {
+  /* Notes, chiffres et textes : remplissage rouge */
+  .at-highlight text,
+  .at-highlight tspan {
     fill: #e11d48 !important;
+    stroke: none !important;
+  }
+  /* Traits, hampe, courbes de bend/slide : contour rouge uniquement, sans remplir l'intérieur */
+  .at-highlight path,
+  .at-highlight line,
+  .at-highlight polyline {
     stroke: #e11d48 !important;
+    fill: none !important;
   }
 
   /* Curseur de temps (beat) : plus fin et discret */
