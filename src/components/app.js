@@ -1,3 +1,20 @@
+
+window.isLoggedIn = false;
+fetch("/api/me", { credentials: "same-origin" })
+  .then(r => (r.ok ? r.json() : null))
+  .then(data => {
+    window.isLoggedIn = !!(data && (data.loggedIn || data.user || data.username || data.email || data.authenticated));
+    document.querySelectorAll(".edit-btn").forEach(btn => {
+      btn.style.display = window.isLoggedIn ? "" : "none";
+    });
+  })
+  .catch(() => {
+    window.isLoggedIn = false;
+    document.querySelectorAll(".edit-btn").forEach(btn => {
+      btn.style.display = "none";
+    });
+  });
+
 // ============================================================================
 // 1. VARIABLES GLOBALES (l'état de l'application)
 // ============================================================================
@@ -254,7 +271,7 @@ function renderTabs(list) {
           ${(tab.notes && tab.notes.length) ? `<p class="notes"><strong>Notes :</strong> ${tab.notes.join(" – ")}</p>` : ""}
           ${posButtons}
           <div class="tab-wrapper">
-            ${(!tab.isCustom && currentTab && currentTab.trim()) ? `<button class="copy-btn" onclick="event.stopPropagation(); copyTab('${tab.id}', this)"><i class="bi bi-clipboard"></i> Copier</button>
+            ${(!tab.isCustom && currentTab && currentTab.trim()) ? `<button class="copy-btn" title="Copier la tablature" aria-label="Copier" onclick="event.stopPropagation(); copyTab('${tab.id}', this)"><i class="bi bi-clipboard"></i></button> ${window.isLoggedIn ? `<button class="copy-btn edit-btn" title="Éditer la tablature" aria-label="Éditer" onclick="event.stopPropagation(); editTabInline('${tab.id}', this)"><i class="bi bi-pencil"></i></button>` : ""}
             <pre id="pre-${tab.id}">${currentTab}</pre>` : ""}
         ${tab.gp_file ? `<div style="margin-top:0.75rem;">
           <a href="player.html?file=${encodeURIComponent(tab.gp_file)}" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.5rem 0.9rem; background:#2563eb; color:#fff; border-radius:6px; text-decoration:none; font-weight:600; font-size:0.9rem;">
@@ -396,3 +413,70 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 });
 
+
+
+window.editTabInline = function (tabId, btn) {
+  if (!window.isLoggedIn) { alert("Connectez-vous pour éditer une gamme."); return; }
+  const pre = document.getElementById("pre-" + tabId);
+  if (!pre || document.getElementById("edit-area-" + tabId)) return;
+
+  const originalText = pre.textContent;
+  const ta = document.createElement("textarea");
+  ta.id = "edit-area-" + tabId;
+  ta.value = originalText;
+  ta.rows = Math.max(6, originalText.split("\n").length);
+  ta.style.cssText = "width:100%; font-family:monospace; font-size:0.95rem; background:#0f172a; color:#f8fafc; border:1px solid #3b82f6; border-radius:6px; padding:0.75rem; line-height:1.4; white-space:pre; overflow-x:auto;";
+
+  const actions = document.createElement("div");
+  actions.id = "edit-actions-" + tabId;
+  actions.style.cssText = "margin-top:0.5rem; display:flex; gap:0.5rem;";
+  actions.innerHTML = `
+    <button type="button" title="Sauver" aria-label="Sauver" onclick="event.stopPropagation(); saveTabInline('${tabId}')" style="background:#059669; color:#fff; border:none; border-radius:6px; padding:0.4rem 0.7rem; font-size:1rem; cursor:pointer;"><i class="bi bi-check-lg"></i></button>
+    <button type="button" title="Annuler" aria-label="Annuler" onclick="event.stopPropagation(); cancelEditTab('${tabId}')" style="background:#475569; color:#fff; border:none; border-radius:6px; padding:0.4rem 0.7rem; font-size:1rem; cursor:pointer;"><i class="bi bi-x-lg"></i></button>
+  `;
+
+  pre.style.display = "none";
+  pre.insertAdjacentElement("afterend", ta);
+  ta.insertAdjacentElement("afterend", actions);
+  if (btn) btn.style.display = "none";
+};
+
+window.cancelEditTab = function (tabId) {
+  const pre = document.getElementById("pre-" + tabId);
+  const ta = document.getElementById("edit-area-" + tabId);
+  const actions = document.getElementById("edit-actions-" + tabId);
+  if (ta) ta.remove();
+  if (actions) actions.remove();
+  if (pre) {
+    pre.style.display = "";
+    const editBtn = pre.parentElement.querySelector(".edit-btn");
+    if (editBtn) editBtn.style.display = "";
+  }
+};
+
+window.saveTabInline = async function (tabId) {
+  const ta = document.getElementById("edit-area-" + tabId);
+  const pre = document.getElementById("pre-" + tabId);
+  if (!ta || !pre) return;
+
+  // Récupérer l'index de la position active s'il existe
+  const activePosBtn = pre.closest("article")?.querySelector(".pos-btn.active, .pos-btn[data-active='true']");
+  const posIndex = activePosBtn && activePosBtn.dataset.posIndex !== undefined
+    ? parseInt(activePosBtn.dataset.posIndex, 10)
+    : (typeof currentPos !== "undefined" && currentPos[tabId] !== undefined ? currentPos[tabId] : null);
+
+  const newTab = ta.value;
+
+  const res = await fetch("/api/save-tab", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: tabId, posIndex, tab: newTab })
+  });
+
+  if (res.ok) {
+    pre.textContent = newTab;
+    window.cancelEditTab(tabId);
+  } else {
+    alert("Erreur lors de la sauvegarde dans sample_tabs.json");
+  }
+};

@@ -131,6 +131,57 @@ class TabStudioHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
+
+        if self.path == "/api/save-tab":
+            # Vérification de session utilisateur (compte requis)
+            cookie_header = self.headers.get("Cookie", "")
+            user_logged = False
+            if hasattr(self, "get_current_user"):
+                user_logged = bool(self.get_current_user())
+            elif "session=" in cookie_header or "user=" in cookie_header or "auth=" in cookie_header:
+                user_logged = True
+            if not user_logged:
+                import json
+                self.send_response(401)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": False, "error": "Connexion requise pour éditer une gamme"}).encode("utf-8"))
+                return
+            import json
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            tab_id = str(body.get("id", ""))
+            pos_index = body.get("posIndex", None)
+            new_tab = body.get("tab", "")
+
+            data_path = "src/data/sample_tabs.json"
+            with open(data_path, "r", encoding="utf-8") as df:
+                items = json.load(df)
+
+            updated = False
+            for item in items:
+                if str(item.get("id", "")) == tab_id:
+                    if pos_index is not None and isinstance(item.get("positions"), list) and 0 <= int(pos_index) < len(item["positions"]):
+                        item["positions"][int(pos_index)]["tab"] = new_tab
+                    else:
+                        item["tab"] = new_tab
+                    updated = True
+                    break
+
+            if updated:
+                with open(data_path, "w", encoding="utf-8") as df:
+                    json.dump(items, df, ensure_ascii=False, indent=2)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": True}).encode("utf-8"))
+            else:
+                self.send_response(404)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": False, "error": "Gamme introuvable"}).encode("utf-8"))
+            return
+
         path = urlparse(self.path).path
 
         # Inscription
