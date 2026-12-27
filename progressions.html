@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabStudio — Progressions & Accords</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="./src/styles/app.css" />
+
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1 style="margin:0;">TabStudio — Progressions & Accords</h1>
+      <p style="margin:0.2rem 0 0; color:#4b5563;">Générateur avec diagrammes de manche inspiré du cercle des quintes.</p>
+    </div>
+    <nav class="nav">
+      <a href="index.html" class="nav-link"><i class="bi bi-music-note-list"></i> Gammes</a>
+      <a href="progressions.html" class="nav-link active"><i class="bi bi-grid-3x3-gap"></i> Progressions</a>
+      <a href="player.html" class="nav-link"><i class="bi bi-file-earmark-music"></i> Lecteur alphaTab</a>
+</nav>
+  <div id="account-zone" style="margin-left:auto; display:flex; align-items:center;">
+  <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="background:transparent !important; border:none !important; padding:0 !important; margin-right:14px !important; color:#0f172a !important; font-size:1.35rem !important; line-height:1 !important; display:none !important; align-items:center !important; text-decoration:none !important;"><i class="bi bi-folder2-open"></i></a>
+  <a href="profile.html" id="nav-account-link" >
+    <i id="nav-account-icon" class="bi bi-box-arrow-in-right"></i>
+    <span id="nav-account-text">Se connecter</span>
+  </a>
+  <button type="button" id="nav-logout-btn" title="Déconnexion" style="display:none; background:transparent !important; border:none !important; padding:0 !important; margin:0 !important; color:#dc2626 !important; font-size:1.35rem !important; line-height:1 !important; cursor:pointer !important; align-items:center !important; justify-content:center !important;"><i class="bi bi-box-arrow-right"></i></button>
+  
+  </div>
+
+  <div class="layout">
+  <section class="card" style="margin-bottom:0;">
+    <div class="controls">
+      <div class="field">
+        <label for="style-select">Style de musique</label>
+        <select id="style-select">
+          <option value="jazz">Jazz</option>
+          <option value="blues">Blues</option>
+          <option value="pop">Pop</option>
+          <option value="rock">Rock</option>
+          <option value="reggae">Reggae</option>
+          <option value="afro">Afro / Bossa</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="key-select">Tonalité</label>
+                <select id="key-select">
+          <option value="0">C (Do)</option>
+          <option value="1">C# (Do#)</option>
+          <option value="2">D (Ré)</option>
+          <option value="3">D# (Ré#)</option>
+          <option value="4">E (Mi)</option>
+          <option value="5">F (Fa)</option>
+          <option value="6">F# (Fa#)</option>
+          <option value="7">G (Sol)</option>
+          <option value="8">G# (Sol#)</option>
+          <option value="9">A (La)</option>
+          <option value="10">A# (La#)</option>
+          <option value="11">B (Si)</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:110px;">
+        <label for="bpm-input">Tempo (BPM)</label>
+        <input id="bpm-input" type="number" min="40" max="220" value="95" />
+      </div>
+    </div>
+
+    <p style="margin:0 0 0.75rem; font-size:0.9rem; font-weight:600; color:#4b5563;">Choisissez ou générez quatre accords.</p>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+      <button id="gen-btn" class="btn btn-gen"><i class="bi bi-arrow-clockwise"></i> Générer une progression</button>
+      <button id="metro-btn" class="btn btn-metro"><i class="bi bi-play-fill"></i> Métronome</button>
+      <button id="copy-btn" class="btn btn-copy"><i class="bi bi-clipboard"></i> Copier les accords</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#ef4444;"></span>Cadence majeure (I, IV, V)</span>
+      <span><span class="dot" style="background:#10b981;"></span>Cadence mineure (ii, iii, vi)</span>
+      <span><span class="dot" style="background:#3b82f6;"></span>Autres / Power chords</span>
+    </div>
+
+    <div id="chord-grid" class="chord-grid"></div>
+  </section>
+
+  <aside class="card sidebar" style="margin-bottom:0;">
+    <h2 style="margin-top:0; font-size:1.05rem;">Mes dernières progressions générées</h2>
+    <div id="history-list"></div>
+  </aside>
+  </div>
+
+  <script>
+    const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+    // Positions d'accords courants (E A D G B e) : -1 = corde étouffée, 0 = à vide
+    const CHORD_SHAPES = {
+      "C":     [-1, 3, 2, 0, 1, 0],
+      "Cmaj7": [-1, 3, 5, 4, 5, 3],
+      "C7":    [-1, 3, 2, 3, 1, 0],
+      "C5":    [-1, 3, 5, 5, -1, -1],
+      "D":     [-1, -1, 0, 2, 3, 2],
+      "Dm":    [-1, -1, 0, 2, 3, 1],
+      "Dm7":   [-1, -1, 0, 2, 1, 1],
+      "D7":    [-1, -1, 0, 2, 1, 2],
+      "Dmaj7": [-1, -1, 0, 2, 2, 2],
+      "D5":    [-1, -1, 0, 2, 3, -1],
+      "E":     [0, 2, 2, 1, 0, 0],
+      "Em":    [0, 2, 2, 0, 0, 0],
+      "Em7":   [0, 2, 0, 0, 0, 0],
+      "E7":    [0, 2, 0, 1, 0, 0],
+      "E5":    [0, 2, 2, -1, -1, -1],
+      "F":     [1, 3, 3, 2, 1, 1],
+      "Fmaj7": [-1, -1, 3, 2, 1, 0],
+      "F7":    [1, 3, 1, 2, 1, 1],
+      "F#m":   [2, 4, 4, 2, 2, 2],
+      "F#m7":  [2, 4, 2, 2, 2, 2],
+      "G":     [3, 2, 0, 0, 0, 3],
+      "G7":    [3, 2, 0, 0, 0, 1],
+      "Gmaj7": [3, 2, 0, 0, 0, 2],
+      "G5":    [3, 5, 5, -1, -1, -1],
+      "G9":    [3, 2, 0, 2, 0, 1],
+      "A":     [-1, 0, 2, 2, 2, 0],
+      "Am":    [-1, 0, 2, 2, 1, 0],
+      "Am7":   [5, 7, 5, 5, 5, 5],
+      "A7":    [-1, 0, 2, 0, 2, 0],
+      "A5":    [-1, 0, 2, 2, -1, -1],
+      "B":     [-1, 2, 4, 4, 4, 2],
+      "Bm":    [-1, 2, 4, 4, 3, 2],
+      "Bm7":   [-1, 2, 4, 2, 3, 2],
+      "B7":    [-1, 2, 1, 2, 0, 2],
+      "Bm7b5": [-1, 2, 3, 2, 3, -1]
+    };
+
+    const STYLES = {
+      jazz:   { bpm: 110, pool: [[2,"m7","ii"], [7,"7","V"], [0,"maj7","I"], [9,"m7","vi"], [5,"maj7","IV"], [4,"m7","iii"], [11,"m7b5","vii°"]] },
+      blues:  { bpm: 90,  pool: [[0,"7","I7"], [5,"7","IV7"], [7,"7","V7"], [0,"7","I7"], [9,"m7","vi"]] },
+      pop:    { bpm: 100, pool: [[0,"","I"], [7,"","V"], [9,"m","vi"], [5,"","IV"], [2,"m","ii"], [4,"m","iii"]] },
+      rock:   { bpm: 120, pool: [[0,"5","I"], [10,"5","bVII"], [5,"5","IV"], [7,"5","V"], [9,"m","vi"], [3,"5","bIII"]] },
+      reggae: { bpm: 78,  pool: [[0,"maj7","I"], [9,"m7","vi"], [2,"m7","ii"], [5,"maj7","IV"], [7,"7","V7"]] },
+      afro:   { bpm: 98,  pool: [[0,"maj7","I"], [5,"maj7","IV"], [7,"9","V9"], [2,"m7","ii"], [9,"m7","vi"], [4,"m7","iii"]] }
+    };
+
+    let currentChords = [];
+    let history = [];
+    let audioCtx = null;
+    let metroTimer = null;
+    let beat = 0;
+
+    function getFunction(deg) {
+      if (deg.startsWith("I") && !deg.startsWith("IV")) return "Tonique";
+      if (deg.startsWith("vi")) return "Tonique (rel.)";
+      if (deg.startsWith("IV") || deg.startsWith("ii")) return "Sous-dom.";
+      if (deg.startsWith("V") || deg.startsWith("vii")) return "Dominante";
+      return "Degré";
+    }
+
+    function getCardClass(deg) {
+      if ((deg.startsWith("I") && !deg.startsWith("IV")) || deg.startsWith("IV") || deg.startsWith("V")) return "maj";
+      if (deg.startsWith("ii") || deg.startsWith("iii") || deg.startsWith("vi")) return "min";
+      return "other";
+    }
+
+    function getChordFrets(name) {
+      if (CHORD_SHAPES[name]) return CHORD_SHAPES[name];
+
+      const match = name.match(/^([A-G][#b]?)(.*)$/);
+      if (!match) return [1, 3, 3, 2, 1, 1];
+      let root = match[1];
+      const suffix = match[2];
+
+      // Conversion des bémols en dièses si besoin
+      const flatMap = {"Db":"C#","Eb":"D#","Gb":"F#","Ab":"G#","Bb":"A#"};
+      if (flatMap[root]) root = flatMap[root];
+
+      const rootIdx = NOTES.indexOf(root);
+      if (rootIdx === -1) return [1, 3, 3, 2, 1, 1];
+
+      const fretE = (rootIdx - 4 + 12) % 12;
+      const fretA = (rootIdx - 9 + 12) % 12;
+
+      if (suffix === "5") {
+        if (fretE > 0 && fretE <= fretA) return [fretE, fretE + 2, fretE + 2, -1, -1, -1];
+        if (fretA > 0) return [-1, fretA, fretA + 2, fretA + 2, -1, -1];
+        return [0, 2, 2, -1, -1, -1];
+      }
+      if (suffix === "m")    return [fretE, fretE + 2, fretE + 2, fretE, fretE, fretE];
+      if (suffix === "7")    return [fretE, fretE + 2, fretE, fretE + 1, fretE, fretE];
+      if (suffix === "m7")   return [fretE, fretE + 2, fretE, fretE, fretE, fretE];
+      if (suffix === "maj7") return [-1, fretA, fretA + 2, fretA + 1, fretA + 2, fretA];
+      if (suffix === "m7b5") return [-1, fretA, fretA + 1, fretA, fretA + 1, -1];
+      if (suffix === "9")    return [-1, fretA, Math.max(0, fretA - 1), fretA, fretA, -1];
+      // Fallback universel : barré majeur sur la corde de Mi
+      return [fretE, fretE + 2, fretE + 2, fretE + 1, fretE, fretE];
+    }
+
+    function buildChordSVG(name) {
+      const frets = getChordFrets(name);
+      const positiveFrets = frets.filter(f => f > 0);
+      const maxFret = positiveFrets.length ? Math.max(...positiveFrets) : 4;
+      const minFret = maxFret > 4 ? Math.min(...positiveFrets) : 1;
+      const fretCount = 4;
+
+      const xStart = 20;
+      const xStep = 16;
+      const yStart = 24;
+      const yStep = 20;
+
+      let svg = `<svg viewBox="0 0 120 120" class="chord-svg">`;
+
+      if (minFret > 1) {
+        svg += `<text x="6" y="${yStart + 14}" font-size="11" font-weight="bold" fill="#374151">${minFret}</text>`;
+      }
+
+      for (let i = 0; i < 6; i++) {
+        const x = xStart + i * xStep;
+        svg += `<line x1="${x}" y1="${yStart}" x2="${x}" y2="${yStart + fretCount * yStep}" stroke="#374151" stroke-width="1.2" />`;
+      }
+
+      for (let j = 0; j <= fretCount; j++) {
+        const y = yStart + j * yStep;
+        const sw = (j === 0 && minFret === 1) ? 3.5 : 1.2;
+        svg += `<line x1="${xStart}" y1="${y}" x2="${xStart + 5 * xStep}" y2="${y}" stroke="#111827" stroke-width="${sw}" />`;
+      }
+
+      frets.forEach((f, i) => {
+        const x = xStart + i * xStep;
+        if (f === -1) {
+          svg += `<text x="${x}" y="14" text-anchor="middle" font-size="11" fill="#ef4444" font-weight="bold">×</text>`;
+        } else if (f === 0) {
+          svg += `<circle cx="${x}" cy="11" r="3.5" fill="none" stroke="#10b981" stroke-width="1.5" />`;
+        } else {
+          const relFret = f - minFret + 1;
+          const y = yStart + (relFret - 0.5) * yStep;
+          svg += `<circle cx="${x}" cy="${y}" r="5.5" fill="#111827" />`;
+        }
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function generateProgression() {
+      const styleKey = document.getElementById("style-select").value;
+      const rootIdx = parseInt(document.getElementById("key-select").value, 10);
+      const count = 4;
+      const style = STYLES[styleKey];
+
+      const result = [];
+      let prev = -1;
+      // On force la 1re mesure sur la Tonique (degré 0) pour toujours entendre la tonalité choisie
+      const tonicPick = style.pool.find(p => p[0] === 0) || style.pool[0];
+      result.push({ name: NOTES[rootIdx] + tonicPick[1], degree: tonicPick[2] });
+      prev = tonicPick[0];
+
+      for (let i = 1; i < count; i++) {
+        let pick = style.pool[Math.floor(Math.random() * style.pool.length)];
+        let tries = 0;
+        while (pick[0] === prev && tries < 5) {
+          pick = style.pool[Math.floor(Math.random() * style.pool.length)];
+          tries++;
+        }
+        prev = pick[0];
+        const chordName = NOTES[(rootIdx + pick[0]) % 12] + pick[1];
+        result.push({ name: chordName, degree: pick[2] });
+      }
+
+      currentChords = result;
+      renderChords();
+
+      const label = `${styleKey.toUpperCase()} (${NOTES[rootIdx]}) — ${count} accords`;
+      history.unshift({ label, text: result.map(c => c.name).join("  |  ") });
+      history = history.slice(0, 5);
+      renderHistory();
+    }
+
+    // Fréquences de base (en Hz) des 6 cordes à vide en accordage standard (E2 A2 D3 G3 B3 E4)
+    const STRING_FREQS = [82.41, 110.00, 146.83, 196.00, 246.94, 329.63];
+
+    function playChord(name) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const frets = getChordFrets(name);
+      const now = audioCtx.currentTime;
+      let delay = 0;
+
+      frets.forEach((fret, i) => {
+        if (fret === -1) return; // Corde étouffée
+        // Formule acoustique : f = f0 * 2^(fret / 12)
+        const freq = STRING_FREQS[i] * Math.pow(2, fret / 12);
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + delay);
+
+        gain.gain.setValueAtTime(0.001, now + delay);
+        gain.gain.linearRampToValueAtTime(0.18, now + delay + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 1.4);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + 1.45);
+
+        delay += 0.035; // Petit décalage de 35 ms entre chaque corde (effet strum)
+      });
+    }
+
+    function renderChords() {
+      const grid = document.getElementById("chord-grid");
+      grid.innerHTML = currentChords.map((c, i) => `
+        <div class="chord-card ${getCardClass(c.degree)}" style="cursor:pointer;" title="Cliquer pour écouter ${c.name}" onclick="playChord('${c.name}')">
+          <p class="chord-title">${c.name}</p>
+          <p class="chord-sub">Mesure ${i + 1} • ${c.degree} • ${getFunction(c.degree)}</p>
+          ${buildChordSVG(c.name)}
+        </div>
+      `).join("");
+    }
+
+    function renderHistory() {
+      const box = document.getElementById("history-list");
+      box.innerHTML = history.map(item => `
+        <div class="saved-item">
+          <strong>${item.label}</strong>
+          <code>${item.text}</code>
+        </div>
+      `).join("");
+    }
+
+    function playClick(accent) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = accent ? 1000 : 750;
+      gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.05);
+    }
+
+    document.getElementById("style-select").addEventListener("change", (e) => {
+      document.getElementById("bpm-input").value = STYLES[e.target.value].bpm;
+      generateProgression();
+    });
+    document.getElementById("key-select").addEventListener("change", generateProgression);
+    document.getElementById("gen-btn").addEventListener("click", generateProgression);
+
+    document.getElementById("copy-btn").addEventListener("click", (e) => {
+      const txt = currentChords.map(c => c.name).join(" | ");
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = e.target.textContent;
+        e.target.textContent = "Copié !";
+        setTimeout(() => (e.target.textContent = old), 1500);
+      });
+    });
+
+    document.getElementById("metro-btn").addEventListener("click", (e) => {
+      if (metroTimer) {
+        clearInterval(metroTimer);
+        metroTimer = null;
+        e.target.innerHTML = '<i class="bi bi-play-fill"></i> Métronome';
+        e.target.classList.remove("playing");
+        return;
+      }
+      const bpm = Math.max(40, Math.min(220, parseInt(document.getElementById("bpm-input").value, 10) || 95));
+      beat = 0;
+      const tick = () => { playClick(beat % 4 === 0); beat++; };
+      tick();
+      metroTimer = setInterval(tick, (60 / bpm) * 1000);
+      e.target.innerHTML = '<i class="bi bi-stop-fill"></i> Arrêter';
+      e.target.classList.add("playing");
+    });
+
+    generateProgression();
+  </script>
+
+
+
+
+
+
+
+
+<script id="tabstudio-nav-account">
+document.addEventListener("DOMContentLoaded", async () => {
+  const link = document.getElementById("nav-account-link");
+  const text = document.getElementById("nav-account-text");
+  const icon = document.getElementById("nav-account-icon");
+  const uploadsLink = document.getElementById("nav-uploads-link");
+  const logoutBtn = document.getElementById("nav-logout-btn");
+  if (!link || !text) return;
+
+  if (uploadsLink) uploadsLink.style.setProperty("display", "none", "important");
+  if (logoutBtn) logoutBtn.style.setProperty("display", "none", "important");
+
+  // Action de déconnexion depuis l'icône de la barre de navigation
+  if (logoutBtn && !logoutBtn.dataset.bound) {
+    logoutBtn.dataset.bound = "1";
+    logoutBtn.addEventListener("click", async () => {
+      const tok = localStorage.getItem("tabstudio_token");
+      if (tok) {
+        try {
+          await fetch("/api/logout", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + tok }
+          });
+        } catch (e) {}
+      }
+      localStorage.removeItem("tabstudio_token");
+      window.location.reload();
+    });
+  }
+
+  const token = localStorage.getItem("tabstudio_token");
+  if (!token) {
+    text.textContent = "Se connecter";
+    link.classList.remove("is-logged-in");
+    if (icon) icon.className = "bi bi-box-arrow-in-right";
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/me", {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    if (res.ok) {
+      const me = await res.json();
+      text.textContent = me.displayName || me.username || "Mon profil";
+      link.classList.add("is-logged-in");
+      if (icon) icon.className = "bi bi-person-check-fill";
+      link.title = "Connecté en tant que " + text.textContent;
+      if (uploadsLink) uploadsLink.style.setProperty("display", "inline-flex", "important");
+      if (logoutBtn) logoutBtn.style.setProperty("display", "inline-flex", "important");
+    } else {
+      text.textContent = "Se connecter";
+      link.classList.remove("is-logged-in");
+    }
+  } catch (e) {
+    text.textContent = "Se connecter";
+    link.classList.remove("is-logged-in");
+  }
+});
+</script>
+</body>
+</html>

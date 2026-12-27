@@ -1,0 +1,241 @@
+import os
+import json
+import hashlib
+import secrets
+import cgi
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+
+TABS_DIR = "tabs"
+DATA_DIR = "data"
+USERS_FILE = os.path.join(DATA_DIR, "users.json")
+EXTS = (".gp", ".gp3", ".gp4", ".gp5", ".gpx", ".xml", ".musicxml")
+
+os.makedirs(TABS_DIR, exist_ok=True)
+os.makedirs(DATA_DIR, exist_ok=True)
+
+import time
+
+SESSIONS_FILE = os.path.join(DATA_DIR, "sessions.json")
+SESSION_TTL = 7 * 24 * 3600  # 7 jours
+
+def load_sessions():
+    if not os.path.exists(SESSIONS_FILE):
+        return {}
+    try:
+        with open(SESSIONS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return {}
+    now = time.time()
+    # Nettoie automatiquement les sessions expirées
+    valid = {tok: info for tok, info in data.items() if info.get("expires", 0) > now}
+    if len(valid) != len(data):
+        save_sessions(valid)
+    return valid
+
+def save_sessions(sessions):
+    with open(SESSIONS_FILE, "w", encoding="utf-8") as f:
+        json.dump(sessions, f, ensure_ascii=False, indent=2)
+
+def create_session(username):
+    sessions = load_sessions()
+    token = secrets.token_hex(24)
+    sessions[token] = {
+        "username": username,
+        "created": time.time(),
+        "expires": time.time() + SESSION_TTL
+    }
+    save_sessions(sessions)
+    return token
+
+def delete_session(token):
+    sessions = load_sessions()
+    if token in sessions:
+        sessions.pop(token, None)
+        save_sessions(sessions)
+
+def load_users():
+    if not os.path.exists(USERS_FILE):
+        return {}
+    with open(USERS_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def save_users(users):
+    with open(USERS_FILE, "w", encoding="utf-8") as f:
+        json.dump(users, f, ensure_ascii=False, indent=2)
+
+def hash_password(password, salt=None):
+    if salt is None:
+        salt = secrets.token_hex(16)
+    h = hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
+    return f"{salt}${h}"
+
+def verify_password(password, stored):
+    salt, _ = stored.split("$", 1)
+    return hash_password(password, salt) == stored
+
+def update_index():
+    files = sorted(f for f in os.listdir(TABS_DIR) if f.lower().endswith(EXTS))
+    with open(os.path.join(TABS_DIR, "index.json"), "w", encoding="utf-8") as f:
+        json.dump(files, f, ensure_ascii=False, indent=2)
+    return files
+
+class TabStudioHandler(SimpleHTTPRequestHandler):
+    def send_json(self, code, payload):
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def get_current_user(self):
+        auth = self.headers.get("Authorization", "")
+        if auth.startswith("Bearer "):
+            token = auth[7:].strip()
+            sessions = load_sessions()
+            info = sessions.get(token)
+            if info:
+                return info.get("username")
+        return None
+
+    def read_json_body(self):
+        length = int(self.headers.get("Content-Length", 0))
+        if length == 0:
+            return {}
+        return json.loads(self.rfile.read(length).decode("utf-8"))
+
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if path == "/tabs/index.json":
+            return self.send_json(200, update_index())
+
+        if path == "/api/me":
+            username = self.get_current_user()
+            if not username:
+                return self.send_json(401, {"error": "Non connecté"})
+            users = load_users()
+            u = users.get(username, {})
+            return self.send_json(200, {
+                "username": username,
+                "displayName": u.get("displayName", username),
+                "bio": u.get("bio", ""),
+                "uploads": u.get("uploads", []),
+                "favorites": u.get("favorites", [])
+            })
+
+        super().do_GET()
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+
+        # Inscription
+        if path == "/api/register":
+            body = self.read_json_body()
+            username = body.get("username", "").strip().lower()
+            password = body.get("password", "")
+            display_name = body.get("displayName", username).strip() or username
+            if not username or len(password) < 4:
+                return self.send_json(400, {"error": "Pseudo requis et mot de passe de 4 caractères minimum."})
+            users = load_users()
+            if username in users:
+                return self.send_json(409, {"error": "Ce pseudo existe déjà."})
+            users[username] = {
+                "password": hash_password(password),
+                "displayName": display_name,
+                "bio": "Guitariste & créateur sur TabStudio",
+                "uploads": [],
+                "favorites": []
+            }
+            save_users(users)
+            token = create_session(username)
+            return self.send_json(200, {"token": token, "username": username, "displayName": display_name})
+
+        # Connexion
+        if path == "/api/login":
+            body = self.read_json_body()
+            username = body.get("username", "").strip().lower()
+            password = body.get("password", "")
+            users = load_users()
+            u = users.get(username)
+            if not u or not verify_password(password, u["password"]):
+                return self.send_json(401, {"error": "Pseudo ou mot de passe incorrect."})
+            token = create_session(username)
+            return self.send_json(200, {"token": token, "username": username, "displayName": u.get("displayName", username)})
+
+        # Déconnexion
+        if path == "/api/logout":
+            auth = self.headers.get("Authorization", "")
+            if auth.startswith("Bearer "):
+                delete_session(auth[7:].strip())
+            return self.send_json(200, {"ok": True})
+
+        # Mise à jour du profil
+        if path == "/api/profile":
+            username = self.get_current_user()
+            if not username:
+                return self.send_json(401, {"error": "Connexion requise"})
+            body = self.read_json_body()
+            users = load_users()
+            if "displayName" in body:
+                users[username]["displayName"] = body["displayName"].strip() or username
+            if "bio" in body:
+                users[username]["bio"] = body["bio"].strip()
+            save_users(users)
+            return self.send_json(200, {"ok": True})
+
+        # Toggle Favori
+        if path == "/api/favorites":
+            username = self.get_current_user()
+            if not username:
+                return self.send_json(401, {"error": "Connexion requise"})
+            body = self.read_json_body()
+            filename = body.get("file", "")
+            users = load_users()
+            favs = users[username].setdefault("favorites", [])
+            if filename in favs:
+                favs.remove(filename)
+            elif filename:
+                favs.append(filename)
+            save_users(users)
+            return self.send_json(200, {"favorites": favs})
+
+        # Upload d'un fichier .gp / .xml (réservé aux connectés)
+        if path == "/api/upload":
+            username = self.get_current_user()
+            if not username:
+                return self.send_json(401, {"error": "Connecte-toi pour uploader une partition."})
+            ctype, pdict = cgi.parse_header(self.headers.get("Content-Type", ""))
+            if ctype != "multipart/form-data":
+                return self.send_json(400, {"error": "Format multipart/form-data attendu."})
+            form = cgi.FieldStorage(
+                fp=self.rfile,
+                headers=self.headers,
+                environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": self.headers["Content-Type"]}
+            )
+            if "file" not in form:
+                return self.send_json(400, {"error": "Aucun fichier reçu."})
+            fileitem = form["file"]
+            filename = os.path.basename(fileitem.filename or "")
+            if not filename.lower().endswith(EXTS):
+                return self.send_json(400, {"error": "Extension non supportée (.gp, .gp3-.gp5, .gpx, .xml, .musicxml)."})
+            dest = os.path.join(TABS_DIR, filename)
+            with open(dest, "wb") as out:
+                out.write(fileitem.file.read())
+            update_index()
+            users = load_users()
+            ups = users[username].setdefault("uploads", [])
+            if filename not in ups:
+                ups.append(filename)
+            save_users(users)
+            return self.send_json(200, {"ok": True, "file": filename})
+
+        self.send_json(404, {"error": "Route introuvable"})
+
+if __name__ == "__main__":
+    files = update_index()
+    print(f"OK : {len(files)} fichier(s) indexé(s) dans {TABS_DIR}/index.json")
+    print("Serveur TabStudio (avec Comptes & Upload) actif sur http://127.0.0.1:8000/")
+    ThreadingHTTPServer(("0.0.0.0", 8000), TabStudioHandler).serve_forever()

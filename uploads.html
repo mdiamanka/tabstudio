@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabStudio — Mes partitions & Suggestions</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+    :root { --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --accent: #2563eb; --border: #e2e8f0; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Header unifié sur 1 ligne */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 10px 20px; background: #fff;
+      border-bottom: 1px solid var(--border); min-height: 60px;
+    }
+    header h1 { font-size: 1.05rem; font-weight: 700; margin: 0; white-space: nowrap; }
+    header nav { display: inline-flex; align-items: center; gap: 18px; margin: 0 auto 0 12px; }
+    header nav a {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+      border-radius: 8px; font-size: 0.9rem; font-weight: 500;
+      color: #475569; text-decoration: none; white-space: nowrap;
+    }
+    header nav a:hover, header nav a.active { color: #0f172a; background: #f1f5f9; font-weight: 700; }
+
+    #account-zone { margin-left: auto; display: inline-flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    #nav-uploads-link, #nav-account-link {
+      background: transparent; border: none; padding: 0; color: #0f172a;
+      font-size: 1.35rem; line-height: 1; display: inline-flex; align-items: center; text-decoration: none;
+    }
+    #nav-account-link.is-logged-in { color: #16a34a; }
+    #nav-account-text { display: none; }
+
+    /* Contenu principal */
+    main { max-width: 1100px; margin: 24px auto; padding: 0 20px 40px; display: grid; gap: 28px; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    .search-box {
+      flex: 1; min-width: 220px; max-width: 420px; position: relative;
+    }
+    .search-box input {
+      width: 100%; padding: 9px 14px 9px 36px; border-radius: 999px;
+      border: 1px solid #cbd5e1; background: #fff; font-size: 0.9rem;
+    }
+    .search-box i {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted);
+    }
+    .btn-upload {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px;
+      border-radius: 999px; background: #0f172a; color: #fff; text-decoration: none;
+      font-size: 0.88rem; font-weight: 600;
+    }
+    .btn-upload:hover { background: #1e293b; }
+
+    section h2 {
+      margin: 0 0 12px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;
+    }
+    .badge {
+      font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: #e2e8f0; color: #334155;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px;
+    }
+    .tab-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .tab-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15,23,42,0.06); }
+    .tab-title {
+      font-weight: 600; font-size: 0.93rem; word-break: break-word; line-height: 1.35;
+    }
+    .tab-meta { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .tab-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .btn-play {
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px;
+      border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none;
+      font-size: 0.82rem; font-weight: 600;
+    }
+    .btn-fav {
+      background: transparent; border: 1px solid var(--border); border-radius: 8px;
+      padding: 5px 8px; cursor: pointer; color: #64748b; font-size: 0.95rem;
+    }
+    .btn-fav.active { color: #eab308; border-color: #fde047; background: #fefce8; }
+    .empty {
+      background: var(--card); border: 1px dashed #cbd5e1; border-radius: 12px;
+      padding: 20px; color: var(--muted); font-size: 0.92rem;
+    }
+    .hidden { display: none !important; }
+  
+  #suggestions-grid .tab-card > div:first-child {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+    flex: 1 !important;
+  }
+  #suggestions-grid .tab-meta {
+    float: none !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  #suggestions-grid .tab-title {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+  }
+
+/* suggestions-no-bold-icon */
+  #suggestions-grid .tab-title,
+  #suggestions-grid .tab-meta {
+    font-weight: 400 !important;
+  }
+  #suggestions-grid .btn-play {
+    background: transparent !important;
+    color: #2563eb !important;
+    padding: 4px !important;
+    font-size: 1.1rem !important;
+    border-radius: 6px !important;
+    line-height: 1 !important;
+  }
+  #suggestions-grid .btn-play:hover {
+    background: #dbeafe !important;
+  }
+
+</style>
+<style id="uploads-sidebar-layout">
+  main {
+    max-width: 1280px !important;
+    display: grid !important;
+    grid-template-columns: 1fr 330px !important;
+    gap: 24px !important;
+    align-items: start !important;
+  }
+  .toolbar {
+    grid-column: 1 / -1 !important;
+  }
+  .main-col {
+    display: grid;
+    gap: 24px;
+    min-width: 0;
+  }
+  #suggestions-sidebar {
+    position: sticky;
+    top: 16px;
+    background: var(--card, #ffffff);
+    border: none !important;
+    border-radius: 12px;
+    padding: 14px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+  }
+  #suggestions-sidebar h2 {
+    font-size: 0.98rem !important;
+    margin-bottom: 10px !important;
+  }
+  #suggestions-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+  #suggestions-grid .tab-card {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 8px 6px !important;
+    gap: 10px !important;
+    border: none !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  #suggestions-grid .tab-card:hover {
+    transform: none !important;
+    background: #f1f5f9 !important;
+  }
+  #suggestions-grid .tab-meta {
+    float: left;
+    margin-right: 6px;
+    margin-top: 2px;
+    font-size: 0.62rem !important;
+    font-weight: 700 !important;
+    padding: 1px 5px !important;
+    border-radius: 4px !important;
+    background: #e2e8f0 !important;
+    color: #475569 !important;
+    line-height: 1.2 !important;
+  }
+  #suggestions-grid .tab-title {
+    font-size: 0.86rem !important;
+    line-height: 1.3 !important;
+  }
+  #suggestions-grid .tab-actions {
+    flex-shrink: 0 !important;
+    gap: 6px !important;
+  }
+  #suggestions-grid .btn-play {
+    padding: 5px 9px !important;
+    font-size: 0.78rem !important;
+  }
+  #suggestions-grid .btn-fav {
+    border: none !important;
+    background: transparent !important;
+    padding: 4px !important;
+    box-shadow: none !important;
+  }
+  #suggestions-grid .btn-fav.active {
+    border: none !important;
+    background: transparent !important;
+    color: #eab308 !important;
+  }
+  @media (max-width: 900px) {
+    main {
+      grid-template-columns: 1fr !important;
+    }
+    #suggestions-sidebar {
+      position: static;
+      max-height: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>TabStudio</h1>
+    <nav>
+      <a href="index.html"><i class="bi bi-music-note-list"></i> Gammes</a>
+      <a href="progressions.html"><i class="bi bi-grid-3x3"></i> Progressions</a>
+      <a href="player.html"><i class="bi bi-play-circle"></i> Lecteur</a>
+    </nav>
+    <div id="account-zone">
+      <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="display:none;">
+        <i class="bi bi-folder2-open"></i>
+      </a>
+      <a href="profile.html" id="nav-account-link" title="Se connecter">
+        <i id="nav-account-icon" class="bi bi-box-arrow-in-right"></i>
+        <span id="nav-account-text">Se connecter</span>
+      </a>
+      <button type="button" id="nav-logout-btn" title="Déconnexion" style="display:none; background:transparent !important; border:none !important; padding:0 !important; margin:0 !important; color:#dc2626 !important; font-size:1.35rem !important; line-height:1 !important; cursor:pointer !important; align-items:center !important; justify-content:center !important;"><i class="bi bi-box-arrow-right"></i></button>
+  
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input id="search-input" type="search" placeholder="Rechercher une partition..." />
+      </div>
+      <a href="profile.html" class="btn-upload"><i class="bi bi-cloud-arrow-up"></i> Ajouter une partition</a>
+    </div>
+
+    <div class="main-col">
+      <section id="login-notice" class="empty hidden">
+        <i class="bi bi-lock"></i>
+        <a href="profile.html" style="color:#2563eb;font-weight:600;">Connecte-toi</a> pour voir tes partitions uploadées et gérer tes favoris. Les suggestions ci-contre restent accessibles.
+      </section>
+
+      <section id="user-greeting" class="hidden">
+        <h2 id="greeting-name"></h2>
+        <p id="greeting-bio"></p>
+      </section>
+      <section id="uploads-section" class="hidden">
+        <h2><i class="bi bi-folder2-open"></i> Mes partitions uploadées <span id="uploads-count" class="badge">0</span></h2>
+        <div id="uploads-grid" class="grid"></div>
+      </section>
+
+      <section id="favs-section" class="hidden">
+        <h2><i class="bi bi-star-fill" style="color:#eab308;"></i> Mes favoris <span id="favs-count" class="badge">0</span></h2>
+        <div id="favs-grid" class="grid"></div>
+      </section>
+    </div>
+
+    <aside id="suggestions-sidebar">
+      <h2><i class="bi bi-compass"></i> Suggestions <span id="suggestions-count" class="badge">0</span></h2>
+      <div id="suggestions-grid"></div>
+    </aside>
+  </main>
+
+  <script>
+    const token = localStorage.getItem("tabstudio_token") || "";
+    let myUploads = [];
+    let myFavs = [];
+    let allTabs = [];
+
+    function cleanName(filename) {
+      return filename.replace(/\.(gp3|gp4|gp5|gpx|gp|musicxml|xml)$/i, "").replace(/[_-]+/g, " ");
+    }
+    function fileExt(filename) {
+      const m = filename.match(/\.([a-z0-9]+)$/i);
+      return m ? m[1].toUpperCase() : "TAB";
+    }
+
+    function makeCard(filename, isFav) {
+      const card = document.createElement("div");
+      card.className = "tab-card";
+      card.innerHTML = `
+        <div>
+          <div class="tab-meta">${fileExt(filename)}</div>
+          <div class="tab-title">${cleanName(filename)}</div>
+        </div>
+        <div class="tab-actions">
+          <a class="btn-play" href="player.html?file=${encodeURIComponent(filename)}">
+            <i class="bi bi-play-fill"></i>
+          </a>
+          <button class="btn-fav ${isFav ? "active" : ""}" title="${isFav ? "Retirer des favoris" : "Ajouter aux favoris"}">
+            <i class="bi ${isFav ? "bi-star-fill" : "bi-star"}"></i>
+          </button>
+        </div>
+      `;
+      card.querySelector(".btn-fav").addEventListener("click", async () => {
+        if (!token) {
+          alert("Connecte-toi pour enregistrer des favoris.");
+          return;
+        }
+        const res = await fetch("/api/favorites", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+          body: JSON.stringify({ file: filename })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          myFavs = data.favorites || [];
+          renderAll();
+        }
+      });
+      return card;
+    }
+
+    function renderGrid(el, countEl, items, emptyText) {
+      countEl.textContent = items.length;
+      el.innerHTML = "";
+      if (!items.length) {
+        const div = document.createElement("div");
+        div.className = "empty";
+        div.style.gridColumn = "1 / -1";
+        div.textContent = emptyText;
+        el.appendChild(div);
+        return;
+      }
+      items.forEach(f => el.appendChild(makeCard(f, myFavs.includes(f))));
+    }
+
+    function renderAll() {
+      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+      const match = f => !q || f.toLowerCase().includes(q) || cleanName(f).toLowerCase().includes(q);
+
+      if (token) {
+        document.getElementById("uploads-section").classList.remove("hidden");
+        document.getElementById("favs-section").classList.remove("hidden");
+        renderGrid(
+          document.getElementById("uploads-grid"),
+          document.getElementById("uploads-count"),
+          myUploads.filter(match),
+          "Aucune partition uploadée pour le moment."
+        );
+        renderGrid(
+          document.getElementById("favs-grid"),
+          document.getElementById("favs-count"),
+          myFavs.filter(match),
+          "Aucun favori enregistré."
+        );
+      }
+
+      const suggestions = allTabs.filter(f => !myUploads.includes(f) && match(f));
+      renderGrid(
+        document.getElementById("suggestions-grid"),
+        document.getElementById("suggestions-count"),
+        suggestions,
+        "Aucune autre partition trouvée dans tabs/."
+      );
+    }
+
+    async function init() {
+      const uploadsLink = document.getElementById("nav-uploads-link");
+      const accLink = document.getElementById("nav-account-link");
+      const accIcon = document.getElementById("nav-account-icon");
+
+      if (token) {
+        try {
+          const res = await fetch("/api/me", { headers: { "Authorization": "Bearer " + token } });
+          if (res.ok) {
+            const me = await res.json();
+            myUploads = me.uploads || [];
+            myFavs = me.favorites || [];
+            accLink.classList.add("is-logged-in");
+            accIcon.className = "bi bi-person-check-fill";
+            accLink.title = "Connecté en tant que " + (me.displayName || me.username);
+            uploadsLink.style.display = "inline-flex";
+          } else {
+            document.getElementById("login-notice").classList.remove("hidden");
+          }
+        } catch (e) {
+          document.getElementById("login-notice").classList.remove("hidden");
+        }
+      } else {
+        document.getElementById("login-notice").classList.remove("hidden");
+      }
+
+      try {
+        const res = await fetch("/tabs/index.json");
+        if (res.ok) allTabs = await res.json();
+      } catch (e) {
+        allTabs = [];
+      }
+
+      renderAll();
+    }
+
+    document.getElementById("search-input").addEventListener("input", renderAll);
+    init();
+  </script>
+<script id="tabstudio-nav-account">
+document.addEventListener("DOMContentLoaded", async () => {
+  const link = document.getElementById("nav-account-link");
+  const text = document.getElementById("nav-account-text");
+  const icon = document.getElementById("nav-account-icon");
+  const uploadsLink = document.getElementById("nav-uploads-link");
+  const logoutBtn = document.getElementById("nav-logout-btn");
+  if (!link || !text) return;
+
+  if (uploadsLink) uploadsLink.style.setProperty("display", "none", "important");
+  if (logoutBtn) logoutBtn.style.setProperty("display", "none", "important");
+
+  // Action de déconnexion depuis l'icône de la barre de navigation
+  if (logoutBtn && !logoutBtn.dataset.bound) {
+    logoutBtn.dataset.bound = "1";
+    logoutBtn.addEventListener("click", async () => {
+      const tok = localStorage.getItem("tabstudio_token");
+      if (tok) {
+        try {
+          await fetch("/api/logout", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + tok }
+          });
+        } catch (e) {}
+      }
+      localStorage.removeItem("tabstudio_token");
+      window.location.reload();
+    });
+  }
+
+  const token = localStorage.getItem("tabstudio_token");
+  if (!token) {
+    text.textContent = "Se connecter";
+    link.classList.remove("is-logged-in");
+    if (icon) icon.className = "bi bi-box-arrow-in-right";
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/me", {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    if (res.ok) {
+      const me = await res.json();
+      text.textContent = me.displayName || me.username || "Mon profil";
+      link.classList.add("is-logged-in");
+      if (icon) icon.className = "bi bi-person-check-fill";
+      link.title = "Connecté en tant que " + text.textContent;
+      if (uploadsLink) uploadsLink.style.setProperty("display", "inline-flex", "important");
+      if (logoutBtn) logoutBtn.style.setProperty("display", "inline-flex", "important");
+    } else {
+      text.textContent = "Se connecter";
+      link.classList.remove("is-logged-in");
+    }
+  } catch (e) {
+    text.textContent = "Se connecter";
+    link.classList.remove("is-logged-in");
+  }
+});
+</script>
+
+<script id="uploads-greeting-js">
+document.addEventListener("DOMContentLoaded", async () => {
+  const token = localStorage.getItem("tabstudio_token");
+  const box = document.getElementById("user-greeting");
+  const nameEl = document.getElementById("greeting-name");
+  const bioEl = document.getElementById("greeting-bio");
+  if (!token || !box || !nameEl || !bioEl) return;
+
+  try {
+    const res = await fetch("/api/me", {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    if (!res.ok) return;
+    const me = await res.json();
+    nameEl.textContent = "Bonjour, " + (me.displayName || me.username || "");
+    bioEl.textContent = me.bio || "Aucune bio renseignée pour le moment.";
+    box.classList.remove("hidden");
+  } catch (e) {}
+});
+</script>
+</body>
+</html>

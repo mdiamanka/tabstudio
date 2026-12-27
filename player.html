@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabStudio — Lecteur de partitions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="./src/styles/app.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/alphaTab.js"></script>
+  <style>
+    body { background: #e8edf3 !important; }
+
+    /* Barre de transport flottante façon lecteur pro */
+    .transport-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      max-width: none;
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      border-top: 1px solid #334155;
+      border-radius: 0;
+      padding: 0.75rem 1.25rem;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .transport-bar > div {
+      max-width: 1020px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .sheet-paper {
+      margin-bottom: 7.5rem !important;
+    }
+    .transport-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+    .transport-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .file-label:hover { background: #334155; }
+    #file-input { display: none; }
+    .file-name {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .t-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0.48rem 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .t-play { background: #10b981; }
+    .t-play:hover { background: #059669; }
+    .t-stop { background: #ef4444; }
+    .t-stop:hover { background: #dc2626; }
+    .t-midi { background: #2563eb; }
+    .t-midi:hover { background: #1d4ed8; }
+
+    /* Barre de progression + timer */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+    }
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.08s linear;
+    }
+    .time-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      min-width: 92px;
+      text-align: right;
+    }
+
+    /* Feuille de partition façon page A4 imprimée */
+    .sheet-paper {
+      max-width: 1020px;
+      margin: 0 auto 2.5rem;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 1.5rem 1.25rem;
+      min-height: 65vh;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.09);
+      overflow-x: auto;
+    }
+    .sheet-placeholder {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: #64748b;
+    }
+    .sheet-placeholder i {
+      font-size: 2.5rem;
+      color: #cbd5e1;
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Curseur de lecture vertical bien visible */
+    .at-cursor-beat {
+      background: #ef4444 !important;
+      width: 3px !important;
+      border-radius: 2px;
+      opacity: 0.92;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.65);
+    }
+    .at-cursor-bar {
+      background: rgba(37, 99, 235, 0.08) !important;
+      border-radius: 4px;
+    }
+    .at-highlight * {
+      fill: #2563eb !important;
+      stroke: #2563eb !important;
+    }
+
+    .transport-bar .file-label {
+      color: #f8fafc !important;
+      background: #334155 !important;
+      border-color: #475569 !important;
+    }
+    .transport-bar .file-label:hover {
+      background: #475569 !important;
+    }
+    .transport-bar .file-name {
+      color: #cbd5e1 !important;
+    }
+
+    /* 4 mesures par ligne : feuille plus large + aucun texte coupé */
+    .topbar {
+      max-width: 98% !important;
+      padding: 0.65rem 1rem !important;
+    }
+    .topbar h1 {
+      font-size: 1.15rem !important;
+    }
+    .nav-link {
+      padding: 0.4rem 0.75rem !important;
+      font-size: 0.84rem !important;
+    }
+    .sheet-paper {
+      max-width: 98% !important;
+      padding: 1rem 0.75rem !important;
+      margin-bottom: 6.5rem !important;
+    }
+    .transport-bar > div {
+      max-width: 98% !important;
+    }
+
+    .track-select {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 0.42rem 0.65rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      max-width: 220px;
+      cursor: pointer;
+    }
+    .track-select:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+
+    .mixer-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .t-mix { background: #334155; }
+    .t-mix:hover { background: #475569; }
+    .mixer-panel {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 12px);
+      left: 0;
+      min-width: 260px;
+      max-height: 280px;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 0.65rem;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+      z-index: 10000;
+    }
+    .mixer-panel.open { display: block; }
+    .mixer-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin: 0 0 0.5rem;
+      letter-spacing: 0.04em;
+    }
+    .mixer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.35rem 0.25rem;
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.84rem;
+      color: #f8fafc;
+    }
+    .mixer-row:last-child { border-bottom: none; }
+    .mixer-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ms-btn {
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #cbd5e1;
+      border-radius: 5px;
+      width: 26px;
+      height: 24px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ms-btn.muted {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+    }
+    .ms-btn.soloed {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #111827;
+    }
+
+    .select-with-icon {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .select-with-icon > i {
+      position: absolute;
+      left: 0.65rem;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+    .select-with-icon .track-select {
+      padding-left: 2rem;
+    }
+
+    .t-btn.icon-only {
+      width: 38px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+      font-size: 1.05rem;
+    }
+    .file-label.icon-only {
+      width: 38px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+      font-size: 1.05rem;
+    }
+    .t-loop { background: #334155; }
+    .t-loop:hover { background: #475569; }
+    .t-loop.active {
+      background: #8b5cf6 !important;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.55);
+    }
+    .t-clear { background: #334155; }
+    .t-clear:hover { background: #475569; }
+  /* hide-track-select */
+#track-select { display: none !important; }
+
+  /* Bouton compte : icône seule sans padding ni fond */
+  #nav-account-link {
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+    font-size: 1.35rem !important;
+    line-height: 1 !important;
+  }
+  #nav-account-link:hover {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #2563eb !important;
+    transform: none !important;
+  }
+  #nav-account-link.is-logged-in {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #16a34a !important;
+  }
+  #nav-account-text {
+    display: none !important;
+  }
+
+</style>
+
+<style id="tabstudio-navbar-theme">
+  /* Header horizontal sur 1 seule ligne */
+  header, .topbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    padding: 10px 20px !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+    min-height: 60px !important;
+  }
+
+  /* Titre / logo à gauche : compact sans sous-titre encombrant */
+  header h1, .topbar h1 {
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    margin: 0 !important;
+    color: #0f172a !important;
+    white-space: nowrap !important;
+  }
+  header p, .topbar p {
+    display: none !important;
+  }
+
+  /* Barre de liens au centre : texte épuré comme sur la maquette */
+  header nav, .topbar nav {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 18px !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 auto 0 12px !important;
+  }
+
+  header nav a, .topbar nav a, .nav-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 10px !important;
+    border-radius: 8px !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+    color: #475569 !important;
+    background: transparent !important;
+    border: none !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    transition: color 0.15s, background 0.15s !important;
+  }
+
+  header nav a:hover, .topbar nav a:hover, .nav-link:hover {
+    color: #0f172a !important;
+    background: #f1f5f9 !important;
+  }
+
+  header nav a.active, .topbar nav a.active, .nav-link.active {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+    background: #f1f5f9 !important;
+    box-shadow: none !important;
+  }
+
+  /* Zone Compte à droite : toujours sur la même ligne */
+  #account-zone {
+    margin-left: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-shrink: 0 !important;
+  }
+
+  #nav-account-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    padding: 7px 14px !important;
+    border-radius: 999px !important;
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border: 1px solid #0f172a !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    transition: background 0.15s, transform 0.15s !important;
+  }
+
+  #nav-account-link:hover {
+    background: #1e293b !important;
+    transform: translateY(-1px) !important;
+  }
+
+  #nav-account-link.is-logged-in {
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+    border-color: #10b981 !important;
+  }
+</style>
+<style id="tabstudio-account-icon-only">
+  #account-zone {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin-left: auto !important;
+  }
+  #nav-account-link,
+  #nav-account-link:hover,
+  #nav-account-link.is-logged-in,
+  #nav-account-link.is-logged-in:hover {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    outline: none !important;
+    transform: none !important;
+    color: #0f172a !important;
+    font-size: 1.4rem !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #nav-account-link.is-logged-in {
+    color: #16a34a !important;
+  }
+  #nav-account-link:hover {
+    color: #2563eb !important;
+  }
+  #nav-account-text {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>TabStudio — Lecteur alphaTab</h1>
+      <p class="subtitle">Import Guitar Pro (.gp, .gp3, .gp4, .gp5, .gpx) & MusicXML (.xml, .musicxml)</p>
+    </div>
+    <nav class="nav">
+      <a href="index.html" class="nav-link"><i class="bi bi-music-note-list"></i> Gammes</a>
+      <a href="progressions.html" class="nav-link"><i class="bi bi-grid-3x3-gap"></i> Progressions</a>
+      <a href="player.html" class="nav-link active"><i class="bi bi-file-earmark-music"></i> Lecteur alphaTab</a>
+</nav>
+  <div id="account-zone" style="margin-left:auto; display:flex; align-items:center;">
+  <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="background:transparent !important; border:none !important; padding:0 !important; margin-right:14px !important; color:#0f172a !important; font-size:1.35rem !important; line-height:1 !important; display:none !important; align-items:center !important; text-decoration:none !important;"><i class="bi bi-folder2-open"></i></a>
+  <a href="profile.html" id="nav-account-link" >
+    <i id="nav-account-icon" class="bi bi-box-arrow-in-right"></i>
+    <span id="nav-account-text">Se connecter</span>
+  </a>
+  <button type="button" id="nav-logout-btn" title="Déconnexion" style="display:none; background:transparent !important; border:none !important; padding:0 !important; margin:0 !important; color:#dc2626 !important; font-size:1.35rem !important; line-height:1 !important; cursor:pointer !important; align-items:center !important; justify-content:center !important;"><i class="bi bi-box-arrow-right"></i></button>
+  
+  </header>
+
+  <section class="transport-bar">
+    <div class="transport-row">
+      <div class="transport-group">
+        <label for="file-input" class="file-label icon-only" title="Ouvrir une partition (.gp / .musicxml)">
+          <i class="bi bi-folder2-open"></i>
+        </label>
+        <input id="file-input" type="file" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml" />
+        <span id="file-name" class="file-name">Aucun fichier chargé</span>
+
+<select id="library-select" style="margin-left: 10px; padding: 4px 8px; border-radius: 6px; background: #1e293b; color: #f8fafc; border: 1px solid #334155; font-size: 0.85rem; cursor: pointer;">
+  <option value="">Bibliothèque (tabs/)</option>
+</select>
+
+        <span class="select-with-icon" id="track-select-wrap" style="display:none;">
+          <i class="bi bi-music-note-list"></i>
+          <select id="track-select" class="track-select" title="Choisir la piste à afficher"></select>
+        </span>
+        <div class="mixer-wrap" id="mixer-wrap" style="display:none;">
+          <button id="mix-btn" class="t-btn t-mix icon-only" type="button" title="Muter / Solo des pistes">
+            <i class="bi bi-sliders"></i>
+          </button>
+          <div id="mixer-panel" class="mixer-panel">
+            <p class="mixer-title">Pistes</p>
+            <div id="mixer-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="transport-group">
+        <button id="play-btn" class="t-btn t-play icon-only" title="Lire / Pause"><i class="bi bi-play-fill"></i></button>
+        <button id="stop-btn" class="t-btn t-stop icon-only" title="Stop"><i class="bi bi-stop-fill"></i></button>
+        <button id="loop-btn" class="t-btn t-loop icon-only" title="Boucler la sélection (sélectionne des mesures à la souris)"><i class="bi bi-repeat"></i></button>
+        <button id="clear-sel-btn" class="t-btn t-clear icon-only" title="Effacer la sélection" style="display:none;"><i class="bi bi-x-lg"></i></button>
+        <button id="midi-btn" class="t-btn t-midi icon-only" title="Exporter en MIDI"><i class="bi bi-download"></i></button>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div id="progress-bar-fill" class="progress-fill"></div>
+      </div>
+      <span id="time-label" class="time-label">00:00 / 00:00</span>
+    </div>
+  </section>
+
+  <main class="sheet-paper">
+    <div id="alphaTab"></div>
+  </main>
+
+  <script>
+    const container = document.getElementById("alphaTab");
+    const api = new alphaTab.AlphaTabApi(container, {
+      core: {
+        engine: "html5",
+        logLevel: 1
+      },
+      display: {
+        scale: 0.78,
+        stretchForce: 0.8,
+        barsPerRow: 4,
+        layoutMode: alphaTab.LayoutMode.Page
+      },
+      player: {
+        enablePlayer: true,
+        enableCursor: true,
+        enableUserInteraction: true,
+        scrollMode: alphaTab.ScrollMode.Off,
+        soundFont: "https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/soundfont/sonivox.sf2"
+      }
+    });
+
+    function formatTime(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const min = Math.floor(totalSec / 60).toString().padStart(2, "0");
+      const sec = (totalSec % 60).toString().padStart(2, "0");
+      return `${min}:${sec}`;
+    }
+
+    api.playerPositionChanged.on((e) => {
+      const fill = document.getElementById("progress-bar-fill");
+      const label = document.getElementById("time-label");
+      if (e.endTime > 0) {
+        fill.style.width = ((e.currentTime / e.endTime) * 100).toFixed(2) + "%";
+        label.textContent = `${formatTime(e.currentTime)} / ${formatTime(e.endTime)}`;
+      }
+    });
+
+    
+    let lastBarTop = -1;
+    let lastScrollCheck = 0;
+    api.playerPositionChanged.on(() => {
+      const now = performance.now();
+      if (now - lastScrollCheck < 180) return;
+      lastScrollCheck = now;
+      const bar = document.querySelector(".at-cursor-bar");
+      if (!bar) return;
+      const rect = bar.getBoundingClientRect();
+      // Ne recentre que quand on change de ligne de partition
+      if (Math.abs(rect.top - lastBarTop) < 30) return;
+      lastBarTop = rect.top;
+
+      const topbarH = document.querySelector(".topbar")?.offsetHeight || 70;
+      const dockH = document.querySelector(".transport-bar")?.offsetHeight || 90;
+      const visibleCenter = topbarH + (window.innerHeight - topbarH - dockH) / 2;
+      const targetY = window.scrollY + rect.top + (rect.height / 2) - visibleCenter;
+
+      window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+    });
+
+    
+    
+    
+    function getTrackIcon(track) {
+      const n = (track.name || "").toLowerCase();
+      if (track.isPercussion || /drum|batt|perc|kit/.test(n)) return "🥁";
+      if (/bass|basse/.test(n)) return "🎸";
+      if (/guit|gtr|acoustic|electric|strat|les paul|nylon|steel/.test(n)) return "🎸";
+      if (/piano|keys|keyb|organ|orgue|synth|rhodes|epiano/.test(n)) return "🎹";
+      if (/vocal|voice|voix|chant|sing|choir/.test(n)) return "🎤";
+      if (/violin|violon|cello|string|cordes/.test(n)) return "🎻";
+      if (/sax|brass|horn|trumpet|trompette/.test(n)) return "🎷";
+      return "🎵";
+    }
+
+    
+
+
+    document.getElementById("track-select").addEventListener("change", (e) => {
+      const idx = parseInt(e.target.value, 10);
+      if (api.score && api.score.tracks[idx]) {
+        api.renderTracks([api.score.tracks[idx]]);
+      }
+    });
+
+    
+    const mixBtn = document.getElementById("mix-btn");
+    const mixPanel = document.getElementById("mixer-panel");
+    if (mixBtn && mixPanel) {
+      mixBtn.addEventListener("click", () => mixPanel.classList.toggle("open"));
+    }
+
+    function buildMixer(score) {
+      const wrap = document.getElementById("mixer-wrap");
+      const list = document.getElementById("mixer-list");
+      if (!wrap || !list) return;
+      list.innerHTML = "";
+      const playable = getPlayableTracks(score);
+      wrap.style.display = playable.length > 1 ? "inline-flex" : "none";
+
+      playable.forEach(({ track, idx }) => {
+        const row = document.createElement("div");
+        row.className = "mixer-row";
+
+        const name = document.createElement("span");
+        name.className = "mixer-name";
+        name.textContent = `${getTrackIcon(track)} ${idx + 1}. ${track.name || "Piste " + (idx + 1)}`;
+
+        const mBtn = document.createElement("button");
+        mBtn.className = "ms-btn";
+        mBtn.innerHTML = '<i class="bi bi-volume-mute-fill"></i>';
+        mBtn.title = "Muter / Réactiver";
+        mBtn.addEventListener("click", () => {
+          const isMuted = mBtn.classList.toggle("muted");
+          api.changeTrackMute([track], isMuted);
+        });
+
+        const sBtn = document.createElement("button");
+        sBtn.className = "ms-btn";
+        sBtn.innerHTML = '<i class="bi bi-headphones"></i>';
+        sBtn.title = "Solo";
+        sBtn.addEventListener("click", () => {
+          const isSolo = sBtn.classList.toggle("soloed");
+          api.changeTrackSolo([track], isSolo);
+        });
+
+        const volInput = document.createElement("input");
+      volInput.type = "range";
+      volInput.min = "0";
+      volInput.max = "16";
+      volInput.step = "1";
+      volInput.value = (track.playbackInfo && typeof track.playbackInfo.volume === "number") ? track.playbackInfo.volume : 16;
+      volInput.title = "Volume";
+      volInput.style.cssText = "width:64px; margin-right:8px; accent-color:#38bdf8; cursor:pointer;";
+      volInput.addEventListener("input", (e) => {
+        e.stopPropagation();
+        if (typeof api !== "undefined" && api.changeTrackVolume) {
+          api.changeTrackVolume([track], Number(e.target.value) / 16);
+        }
+      });
+
+      name.style.cursor = "pointer";
+      name.title = "Afficher cette piste";
+      name.addEventListener("click", () => {
+        api.renderTracks([track]);
+        const ts = document.getElementById("track-select");
+        if (ts) ts.value = String(track.index);
+        mixList.querySelectorAll(".mixer-row, .mix-row").forEach(r => r.style.background = "");
+        row.style.background = "rgba(56, 189, 248, 0.18)";
+        row.style.borderRadius = "6px";
+      });
+
+      row.append(name, volInput, mBtn, sBtn);
+        list.appendChild(row);
+      });
+    }
+
+    
+
+    
+    function trackHasNotes(track) {
+      if (!track || !track.staves) return false;
+      for (const staff of track.staves) {
+        if (!staff.bars) continue;
+        for (const bar of staff.bars) {
+          if (!bar.voices) continue;
+          for (const voice of bar.voices) {
+            if (!voice.beats) continue;
+            for (const beat of voice.beats) {
+              if (beat.notes && beat.notes.length > 0) return true;
+            }
+          }
+        }
+      }
+      return false;
+    }
+
+    function getTrackIcon(track) {
+      const n = (track.name || "").toLowerCase();
+      if (track.isPercussion || /drum|batt|perc|kit/.test(n)) return "🥁";
+      if (/bass|basse/.test(n)) return "🎸";
+      if (/guit|gtr|acoustic|electric|strat|les paul|nylon|steel/.test(n)) return "🎸";
+      if (/piano|keys|keyb|organ|orgue|synth|rhodes|epiano/.test(n)) return "🎹";
+      if (/vocal|voice|voix|chant|sing|choir/.test(n)) return "🎤";
+      if (/violin|violon|cello|string|cordes/.test(n)) return "🎻";
+      if (/sax|brass|horn|trumpet|trompette/.test(n)) return "🎷";
+      return "🎵";
+    }
+
+    api.scoreLoaded.on((score) => {
+      const playable = score.tracks
+        .map((track, idx) => ({ track, idx }))
+        .filter(({ track }) => trackHasNotes(track));
+      const listToUse = playable.length > 0
+        ? playable
+        : score.tracks.map((track, idx) => ({ track, idx }));
+
+      // 1. Menu déroulant des pistes (sans pistes vides)
+      const sel = document.getElementById("track-select");
+      const selWrap = document.getElementById("track-select-wrap");
+      if (sel) {
+        sel.innerHTML = "";
+        listToUse.forEach(({ track, idx }) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          opt.textContent = `${getTrackIcon(track)} ${idx + 1}. ${track.name || "Piste " + (idx + 1)}`;
+          sel.appendChild(opt);
+        });
+        if (selWrap) selWrap.style.display = listToUse.length > 1 ? "inline-flex" : "none";
+        sel.value = listToUse[0].idx;
+      }
+
+      // 2. Panneau Mix Mute / Solo (sans pistes vides)
+      const mixWrap = document.getElementById("mixer-wrap");
+      const mixList = document.getElementById("mixer-list");
+      if (mixWrap && mixList) {
+        mixList.innerHTML = "";
+        mixWrap.style.display = listToUse.length > 1 ? "inline-flex" : "none";
+        listToUse.forEach(({ track, idx }) => {
+          const row = document.createElement("div");
+          row.className = "mixer-row";
+
+          const name = document.createElement("span");
+          name.className = "mixer-name";
+          name.textContent = `${getTrackIcon(track)} ${idx + 1}. ${track.name || "Piste " + (idx + 1)}`;
+
+          const mBtn = document.createElement("button");
+          mBtn.className = "ms-btn";
+          mBtn.innerHTML = '<i class="bi bi-volume-mute-fill"></i>';
+          mBtn.title = "Muter / Réactiver";
+          mBtn.addEventListener("click", () => {
+            const isMuted = mBtn.classList.toggle("muted");
+            api.changeTrackMute([track], isMuted);
+          });
+
+          const sBtn = document.createElement("button");
+          sBtn.className = "ms-btn";
+          sBtn.innerHTML = '<i class="bi bi-headphones"></i>';
+          sBtn.title = "Solo";
+          sBtn.addEventListener("click", () => {
+            const isSolo = sBtn.classList.toggle("soloed");
+            api.changeTrackSolo([track], isSolo);
+          });
+
+          const volInput = document.createElement("input");
+      volInput.type = "range";
+      volInput.min = "0";
+      volInput.max = "16";
+      volInput.step = "1";
+      volInput.value = (track.playbackInfo && typeof track.playbackInfo.volume === "number") ? track.playbackInfo.volume : 16;
+      volInput.title = "Volume";
+      volInput.style.cssText = "width:64px; margin-right:8px; accent-color:#38bdf8; cursor:pointer;";
+      volInput.addEventListener("input", (e) => {
+        e.stopPropagation();
+        if (typeof api !== "undefined" && api.changeTrackVolume) {
+          api.changeTrackVolume([track], Number(e.target.value) / 16);
+        }
+      });
+
+      name.style.cursor = "pointer";
+      name.title = "Afficher cette piste";
+      name.addEventListener("click", () => {
+        api.renderTracks([track]);
+        const ts = document.getElementById("track-select");
+        if (ts) ts.value = String(track.index);
+        mixList.querySelectorAll(".mixer-row, .mix-row").forEach(r => r.style.background = "");
+        row.style.background = "rgba(56, 189, 248, 0.18)";
+        row.style.borderRadius = "6px";
+      });
+
+      row.append(name, volInput, mBtn, sBtn);
+          mixList.appendChild(row);
+        });
+      }
+
+      // 3. Afficher immédiatement la première piste non vide
+      setTimeout(() => api.renderTracks([listToUse[0].track]), 30);
+    });
+
+    document.getElementById("file-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById("file-name").textContent = file.name;
+      document.getElementById("sheet-placeholder").style.display = "none";
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        api.load(new Uint8Array(ev.target.result));
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    document.getElementById("play-btn").addEventListener("click", () => api.playPause());
+    document.getElementById("stop-btn").addEventListener("click", () => api.stop());
+    document.getElementById("midi-btn").addEventListener("click", () => api.downloadMidi());
+
+    // Boucle de mesures (Loop)
+    const loopBtn = document.getElementById("loop-btn");
+    const clearSelBtn = document.getElementById("clear-sel-btn");
+
+    if (loopBtn) {
+      loopBtn.addEventListener("click", () => {
+        api.isLooping = !api.isLooping;
+        loopBtn.classList.toggle("active", api.isLooping);
+      });
+    }
+
+    if (clearSelBtn) {
+      clearSelBtn.addEventListener("click", () => {
+        api.playbackRange = null;
+        clearSelBtn.style.display = "none";
+      });
+    }
+
+    if (api.playbackRangeChanged) {
+      api.playbackRangeChanged.on((e) => {
+        if (clearSelBtn) {
+          clearSelBtn.style.display = e.playbackRange ? "inline-flex" : "none";
+        }
+      });
+    }
+
+    // Mettre à jour l'icône Play / Pause dynamiquement
+    if (api.playerStateChanged) {
+      api.playerStateChanged.on((e) => {
+        const icon = document.querySelector("#play-btn i");
+        if (!icon) return;
+        icon.className = e.state === 1 ? "bi bi-pause-fill" : "bi bi-play-fill";
+      });
+    }
+
+  </script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const libSel = document.getElementById("library-select");
+  const nameEl = document.getElementById("file-name");
+
+  function hideEmptyState() {
+    // Cherche le bloc qui contient "Charge un fichier Guitar Pro" et le masque
+    document.querySelectorAll("div, section").forEach(el => {
+      if (el.children.length <= 4 && el.textContent && el.textContent.includes("Charge un fichier Guitar Pro")) {
+        el.style.display = "none";
+      }
+    });
+  }
+
+  function loadFromLibrary(path, fileName) {
+    if (!path) return;
+    if (nameEl) nameEl.textContent = fileName;
+    hideEmptyState();
+    if (typeof api !== "undefined" && api.load) {
+      api.load(path);
+    }
+  }
+
+  // Si alphaTab expose api, on cache aussi le message à chaque partition chargée
+  if (typeof api !== "undefined" && api.scoreLoaded) {
+    api.scoreLoaded.on(() => hideEmptyState());
+  }
+
+  if (!libSel) return;
+
+  fetch("tabs/index.json")
+    .then(r => r.json())
+    .then(files => {
+      files.forEach(file => {
+        const opt = document.createElement("option");
+        opt.value = "tabs/" + file;
+        opt.textContent = file;
+        libSel.appendChild(opt);
+      });
+
+      // Chargement automatique de la 1re partition par défaut
+      if (files.length > 0) {
+        const firstFile = files[0];
+        const firstPath = "tabs/" + firstFile;
+        libSel.value = firstPath;
+        setTimeout(() => loadFromLibrary(firstPath, firstFile), 300);
+      }
+    })
+    .catch(() => console.log("Aucun fichier tabs/index.json trouvé."));
+
+  libSel.addEventListener("change", () => {
+    if (!libSel.value) return;
+    const fileName = libSel.options[libSel.selectedIndex].text;
+    loadFromLibrary(libSel.value, fileName);
+  });
+});
+</script>
+
+
+<script id="tabstudio-power-tools">
+document.addEventListener("DOMContentLoaded", () => {
+  const bar = document.createElement("div");
+  bar.style.cssText = "position:fixed; right:14px; top:72px; z-index:999; display:flex; gap:6px; align-items:center; flex-wrap:wrap; background:rgba(15,23,42,0.92); color:#f8fafc; padding:6px 8px; border-radius:10px; border:1px solid #334155; font-size:0.85rem;";
+
+  // 1. Vitesse en termes italiens (tempo)
+  const speedSel = document.createElement("select");
+  speedSel.title = "Tempo (vitesse de lecture)";
+  speedSel.style.cssText = "background:#1e293b; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:4px 8px; font-style:italic; cursor:pointer;";
+  const tempos = [
+    { val: 0.5,  label: "Largo" },
+    { val: 0.75, label: "Adagio" },
+    { val: 0.85, label: "Andante" },
+    { val: 1,    label: "Moderato" },
+    { val: 1.15, label: "Allegro" },
+    { val: 1.25, label: "Presto" }
+  ];
+  tempos.forEach(t => {
+    const o = document.createElement("option");
+    o.value = t.val;
+    o.textContent = t.label;
+    if (t.val === 1) o.selected = true;
+    speedSel.appendChild(o);
+  });
+  speedSel.addEventListener("change", () => {
+    if (typeof api !== "undefined") api.playbackSpeed = Number(speedSel.value);
+  });
+
+  // Style commun pour les boutons icônes seules
+  const btnStyle = "background:#1e293b; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:4px 8px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; font-size:0.95rem;";
+
+  // 2. Transposition (icônes seules)
+  let semi = 0;
+  const trDown = document.createElement("button");
+  trDown.innerHTML = '<i class="bi bi-dash-lg"></i>';
+  trDown.title = "Transposer -1 demi-ton";
+  trDown.style.cssText = btnStyle;
+
+  const trUp = document.createElement("button");
+  trUp.innerHTML = '<i class="bi bi-plus-lg"></i>';
+  trUp.title = "Transposer +1 demi-ton";
+  trUp.style.cssText = btnStyle;
+
+  function applyTranspose() {
+    const label = (semi > 0 ? "+" : "") + semi + " st";
+    trDown.title = `Transposer -1 demi-ton (actuel : ${label})`;
+    trUp.title = `Transposer +1 demi-ton (actuel : ${label})`;
+    if (typeof api !== "undefined" && api.score && api.score.tracks) {
+      api.changeTrackTranspositionPitch(api.score.tracks, semi);
+    }
+  }
+  trDown.addEventListener("click", () => { semi = Math.max(-12, semi - 1); applyTranspose(); });
+  trUp.addEventListener("click", () => { semi = Math.min(12, semi + 1); applyTranspose(); });
+
+  // 3. Reset Mix (icône seule)
+  const resetBtn = document.createElement("button");
+  resetBtn.innerHTML = '<i class="bi bi-arrow-counterclockwise"></i>';
+  resetBtn.title = "Reset Mix (volumes 100%, annuler Mute/Solo & transposition)";
+  resetBtn.style.cssText = btnStyle;
+  resetBtn.addEventListener("click", () => {
+    semi = 0;
+    applyTranspose();
+    speedSel.value = "1";
+    if (typeof api !== "undefined" && api.score && api.score.tracks) {
+      api.playbackSpeed = 1;
+      api.changeTrackVolume(api.score.tracks, 1);
+      api.changeTrackMute(api.score.tracks, false);
+      api.changeTrackSolo(api.score.tracks, false);
+      document.querySelectorAll('#mix-list input[type="range"], .mixer-panel input[type="range"]').forEach(el => el.value = 16);
+      document.querySelectorAll('.ms-btn').forEach(b => b.classList.remove("muted", "soloed"));
+    }
+  });
+
+  // 4. Favori (icône seule)
+  const favBtn = document.createElement("button");
+  favBtn.innerHTML = '<i class="bi bi-star"></i>';
+  favBtn.title = "Ajouter aux favoris";
+  favBtn.style.cssText = btnStyle + " color:#facc15;";
+  favBtn.addEventListener("click", async () => {
+    const token = localStorage.getItem("tabstudio_token");
+    if (!token) {
+      alert("Connecte-toi dans ton espace Compte pour enregistrer des favoris.");
+      return;
+    }
+    const sel = document.getElementById("library-select");
+    const file = sel && sel.value ? sel.options[sel.selectedIndex].text : (document.getElementById("file-name")?.textContent || "");
+    if (!file) return;
+    const res = await fetch("/api/favorites", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ file })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const isFav = (data.favorites || []).includes(file);
+      favBtn.innerHTML = isFav ? '<i class="bi bi-star-fill"></i>' : '<i class="bi bi-star"></i>';
+    }
+  });
+
+  bar.append(speedSel, trDown, trUp, resetBtn, favBtn);
+  document.body.appendChild(bar);
+
+  // Raccourcis clavier
+  document.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+    if (typeof api === "undefined") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      api.playPause();
+    } else if (e.key.toLowerCase() === "r") {
+      api.stop();
+    }
+  });
+
+  // Chargement direct via ?file=
+  const params = new URLSearchParams(window.location.search);
+  const reqFile = params.get("file");
+  if (reqFile) {
+    setTimeout(() => {
+      if (typeof api !== "undefined" && api.load) api.load("tabs/" + reqFile);
+      const nameEl = document.getElementById("file-name");
+      if (nameEl) nameEl.textContent = reqFile;
+    }, 600);
+  }
+});
+</script>
+
+
+
+
+
+
+
+
+
+<script id="tabstudio-nav-account">
+document.addEventListener("DOMContentLoaded", async () => {
+  const link = document.getElementById("nav-account-link");
+  const text = document.getElementById("nav-account-text");
+  const icon = document.getElementById("nav-account-icon");
+  const uploadsLink = document.getElementById("nav-uploads-link");
+  const logoutBtn = document.getElementById("nav-logout-btn");
+  if (!link || !text) return;
+
+  if (uploadsLink) uploadsLink.style.setProperty("display", "none", "important");
+  if (logoutBtn) logoutBtn.style.setProperty("display", "none", "important");
+
+  // Action de déconnexion depuis l'icône de la barre de navigation
+  if (logoutBtn && !logoutBtn.dataset.bound) {
+    logoutBtn.dataset.bound = "1";
+    logoutBtn.addEventListener("click", async () => {
+      const tok = localStorage.getItem("tabstudio_token");
+      if (tok) {
+        try {
+          await fetch("/api/logout", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + tok }
+          });
+        } catch (e) {}
+      }
+      localStorage.removeItem("tabstudio_token");
+      window.location.reload();
+    });
+  }
+
+  const token = localStorage.getItem("tabstudio_token");
+  if (!token) {
+    text.textContent = "Se connecter";
+    link.classList.remove("is-logged-in");
+    if (icon) icon.className = "bi bi-box-arrow-in-right";
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/me", {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    if (res.ok) {
+      const me = await res.json();
+      text.textContent = me.displayName || me.username || "Mon profil";
+      link.classList.add("is-logged-in");
+      if (icon) icon.className = "bi bi-person-check-fill";
+      link.title = "Connecté en tant que " + text.textContent;
+      if (uploadsLink) uploadsLink.style.setProperty("display", "inline-flex", "important");
+      if (logoutBtn) logoutBtn.style.setProperty("display", "inline-flex", "important");
+    } else {
+      text.textContent = "Se connecter";
+      link.classList.remove("is-logged-in");
+    }
+  } catch (e) {
+    text.textContent = "Se connecter";
+    link.classList.remove("is-logged-in");
+  }
+});
+</script>
+</body>
+</html>

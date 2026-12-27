@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabStudio — Mon Compte & Upload</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --border: #334155; }
+    body.light { --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --accent: #0284c7; --border: #cbd5e1; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: var(--card); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    nav a, nav button { color: var(--text); text-decoration: none; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: transparent; cursor: pointer; font-size: 0.9rem; }
+    nav a.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+    main { max-width: 720px; margin: 28px auto; padding: 0 16px; display: grid; gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    h2 { margin-top: 0; font-size: 1.1rem; }
+    label { display: block; margin: 10px 0 4px; color: var(--muted); font-size: 0.85rem; }
+    input, textarea { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; }
+    .btn { margin-top: 12px; padding: 9px 16px; border-radius: 8px; border: none; background: var(--accent); color: #0f172a; font-weight: 600; cursor: pointer; }
+    .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .msg { margin-top: 10px; font-size: 0.9rem; color: var(--accent); }
+    .err { color: #f87171; }
+    ul { list-style: none; padding: 0; margin: 8px 0 0; }
+    li { padding: 8px 10px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    li:last-child { border-bottom: none; }
+    .hidden { display: none; }
+  
+  /* Bouton compte : icône seule sans padding ni fond */
+  #nav-account-link {
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+    font-size: 1.35rem !important;
+    line-height: 1 !important;
+  }
+  #nav-account-link:hover {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #2563eb !important;
+    transform: none !important;
+  }
+  #nav-account-link.is-logged-in {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #16a34a !important;
+  }
+  #nav-account-text {
+    display: none !important;
+  }
+
+</style>
+
+<style id="tabstudio-navbar-theme">
+  /* Header horizontal sur 1 seule ligne */
+  header, .topbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    padding: 10px 20px !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+    min-height: 60px !important;
+  }
+
+  /* Titre / logo à gauche : compact sans sous-titre encombrant */
+  header h1, .topbar h1 {
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    margin: 0 !important;
+    color: #0f172a !important;
+    white-space: nowrap !important;
+  }
+  header p, .topbar p {
+    display: none !important;
+  }
+
+  /* Barre de liens au centre : texte épuré comme sur la maquette */
+  header nav, .topbar nav {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 18px !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 auto 0 12px !important;
+  }
+
+  header nav a, .topbar nav a, .nav-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 10px !important;
+    border-radius: 8px !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+    color: #475569 !important;
+    background: transparent !important;
+    border: none !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    transition: color 0.15s, background 0.15s !important;
+  }
+
+  header nav a:hover, .topbar nav a:hover, .nav-link:hover {
+    color: #0f172a !important;
+    background: #f1f5f9 !important;
+  }
+
+  header nav a.active, .topbar nav a.active, .nav-link.active {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+    background: #f1f5f9 !important;
+    box-shadow: none !important;
+  }
+
+  /* Zone Compte à droite : toujours sur la même ligne */
+  #account-zone {
+    margin-left: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-shrink: 0 !important;
+  }
+
+  #nav-account-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    padding: 7px 14px !important;
+    border-radius: 999px !important;
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border: 1px solid #0f172a !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    transition: background 0.15s, transform 0.15s !important;
+  }
+
+  #nav-account-link:hover {
+    background: #1e293b !important;
+    transform: translateY(-1px) !important;
+  }
+
+  #nav-account-link.is-logged-in {
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+    border-color: #10b981 !important;
+  }
+</style>
+<style id="tabstudio-account-icon-only">
+  #account-zone {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin-left: auto !important;
+  }
+  #nav-account-link,
+  #nav-account-link:hover,
+  #nav-account-link.is-logged-in,
+  #nav-account-link.is-logged-in:hover {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    outline: none !important;
+    transform: none !important;
+    color: #0f172a !important;
+    font-size: 1.4rem !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #nav-account-link.is-logged-in {
+    color: #16a34a !important;
+  }
+  #nav-account-link:hover {
+    color: #2563eb !important;
+  }
+  #nav-account-text {
+    display: none !important;
+  }
+</style>
+<style id="drupal-auth-tabs-style">
+  #auth-card {
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-radius: 6px !important;
+  }
+  .drupal-tabs {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 12px 20px 0 20px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+    gap: 6px;
+  }
+  .drupal-tab-btn {
+    padding: 9px 18px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    background: transparent;
+    color: #475569;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    top: 1px;
+  }
+  .drupal-tab-btn:hover {
+    color: #0f172a;
+    background: #e2e8f0;
+  }
+  .drupal-tab-btn.active {
+    background: var(--card, #ffffff);
+    color: #0f172a;
+    border-color: #cbd5e1;
+    border-bottom: 1px solid var(--card, #ffffff);
+  }
+  #auth-body {
+    padding: 20px 24px 24px 24px;
+  }
+  #auth-submit-btn {
+    margin-top: 16px;
+    width: auto;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1><i class="bi bi-person-circle"></i> TabStudio — Espace Compte</h1>
+    <nav>
+      <a href="index.html"><i class="bi bi-music-note-list"></i> Gammes</a>
+      <a href="progressions.html"><i class="bi bi-grid-3x3"></i> Progressions</a>
+      <a href="player.html"><i class="bi bi-play-circle"></i> Lecteur</a>
+      <button id="theme-toggle" title="Changer de thème"><i class="bi bi-circle-half"></i></button>
+    </nav>
+  <div id="account-zone" style="margin-left:auto; display:flex; align-items:center;">
+  <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="background:transparent !important; border:none !important; padding:0 !important; margin-right:14px !important; color:#0f172a !important; font-size:1.35rem !important; line-height:1 !important; display:none !important; align-items:center !important; text-decoration:none !important;"><i class="bi bi-folder2-open"></i></a>
+  <a href="profile.html" id="nav-account-link" >
+    <i id="nav-account-icon" class="bi bi-box-arrow-in-right"></i>
+    <span id="nav-account-text">Se connecter</span>
+  </a>
+  <button type="button" id="nav-logout-btn" title="Déconnexion" style="display:none; background:transparent !important; border:none !important; padding:0 !important; margin:0 !important; color:#dc2626 !important; font-size:1.35rem !important; line-height:1 !important; cursor:pointer !important; align-items:center !important; justify-content:center !important;"><i class="bi bi-box-arrow-right"></i></button>
+  
+  </header>
+
+  <main>
+    <!-- Formulaire Connexion / Inscription -->
+    <section id="auth-card" class="card">
+      <div class="drupal-tabs" role="tablist">
+        <button type="button" class="drupal-tab-btn active" id="tab-login" role="tab">Se connecter</button>
+        <button type="button" class="drupal-tab-btn" id="tab-register" role="tab">Créer un nouveau compte</button>
+      </div>
+      <div id="auth-body">
+        <h2 id="auth-heading" style="margin-top:0;">Se connecter</h2>
+        <label for="auth-user">Nom d'utilisateur</label>
+        <input id="auth-user" type="text" placeholder="ex: moussa" autocomplete="username" />
+        <label for="auth-pass">Mot de passe</label>
+        <input id="auth-pass" type="password" placeholder="Min. 4 caractères" autocomplete="current-password" />
+        <div>
+          <button class="btn" id="auth-submit-btn">Se connecter</button>
+        </div>
+        <div id="auth-msg" class="msg"></div>
+      </div>
+    </section>
+
+    <!-- Tableau de bord connecté -->
+    <section id="profile-card" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 id="welcome-title">Mon Profil</h2>
+        <button class="btn btn-secondary" id="btn-logout" style="margin-top:0;; display:none;">Déconnexion</button>
+      </div>
+      <label for="prof-name">Nom affiché</label>
+      <input id="prof-name" type="text" />
+      <label for="prof-bio">Bio</label>
+      <textarea id="prof-bio" rows="2"></textarea>
+      <button class="btn" id="btn-save-profile">Enregistrer le profil</button>
+      <div id="prof-msg" class="msg"></div>
+    </section>
+
+    <section id="upload-card" class="card hidden">
+      <h2><i class="bi bi-cloud-arrow-up"></i> Uploader une partition (.gp / .xml)</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-top:0;">Le fichier sera ajouté directement dans ta bibliothèque <code>tabs/</code> et visible dans le lecteur.</p>
+      <input id="upload-file" type="file" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml" />
+      <button class="btn" id="btn-upload">Envoyer dans la bibliothèque</button>
+      <div id="upload-msg" class="msg"></div>
+    </section>
+
+    <section id="lists-card" class="card hidden">
+      <h2><i class="bi bi-folder2-open"></i> Mes uploads</h2>
+      <ul id="uploads-list"></ul>
+      <h2 style="margin-top:20px;"><i class="bi bi-star-fill" style="color:#facc15;"></i> Mes favoris</h2>
+      <ul id="favs-list"></ul>
+    </section>
+  </main>
+
+  <script>
+    const TOKEN_KEY = "tabstudio_token";
+    const THEME_KEY = "tabstudio_theme";
+
+    if (localStorage.getItem(THEME_KEY) === "light") document.body.classList.add("light");
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      localStorage.setItem(THEME_KEY, document.body.classList.contains("light") ? "light" : "dark");
+    });
+
+    function getToken() { return localStorage.getItem(TOKEN_KEY) || ""; }
+    function authHeaders(extra = {}) { return Object.assign({ "Authorization": "Bearer " + getToken() }, extra); }
+
+    async function refreshProfile() {
+      const token = getToken();
+      if (!token) {
+        document.getElementById("auth-card").classList.remove("hidden");
+        document.getElementById("profile-card").classList.add("hidden");
+        document.getElementById("upload-card").classList.add("hidden");
+        document.getElementById("lists-card").classList.add("hidden");
+        return;
+      }
+      const res = await fetch("/api/me", { headers: authHeaders() });
+      if (!res.ok) {
+        localStorage.removeItem(TOKEN_KEY);
+        return refreshProfile();
+      }
+      const me = await res.json();
+      document.getElementById("auth-card").classList.add("hidden");
+      document.getElementById("profile-card").classList.remove("hidden");
+      document.getElementById("upload-card").classList.remove("hidden");
+      document.getElementById("lists-card").classList.remove("hidden");
+
+      document.getElementById("welcome-title").textContent = "Bonjour, " + me.displayName;
+      document.getElementById("prof-name").value = me.displayName;
+      document.getElementById("prof-bio").value = me.bio || "";
+
+      const upUl = document.getElementById("uploads-list");
+      upUl.innerHTML = me.uploads.length ? "" : "<li style='color:var(--muted)'>Aucun fichier uploadé pour l'instant.</li>";
+      me.uploads.forEach(f => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${f}</span><a href="player.html?file=${encodeURIComponent(f)}" style="color:var(--accent);text-decoration:none;">Ouvrir</a>`;
+        upUl.appendChild(li);
+      });
+
+      const favUl = document.getElementById("favs-list");
+      favUl.innerHTML = me.favorites.length ? "" : "<li style='color:var(--muted)'>Aucun favori enregistré.</li>";
+      me.favorites.forEach(f => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${f}</span><a href="player.html?file=${encodeURIComponent(f)}" style="color:var(--accent);text-decoration:none;">Jouer</a>`;
+        favUl.appendChild(li);
+      });
+    }
+
+    async function doAuth(endpoint) {
+      const msg = document.getElementById("auth-msg");
+      msg.classList.remove("err");
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: document.getElementById("auth-user").value,
+          displayName: document.getElementById("auth-name").value,
+          password: document.getElementById("auth-pass").value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.textContent = data.error || "Erreur";
+        msg.classList.add("err");
+        return;
+      }
+      localStorage.setItem(TOKEN_KEY, data.token);
+      msg.textContent = "";
+      refreshProfile();
+    }
+
+    document.getElementById("btn-login")?.addEventListener("click", () => doAuth("/api/login"));
+    document.getElementById("btn-register")?.addEventListener("click", () => doAuth("/api/register"));
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      await fetch("/api/logout", { method: "POST", headers: authHeaders() });
+      localStorage.removeItem(TOKEN_KEY);
+      refreshProfile();
+    });
+
+    document.getElementById("btn-save-profile").addEventListener("click", async () => {
+      const res = await fetch("/api/profile", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          displayName: document.getElementById("prof-name").value,
+          bio: document.getElementById("prof-bio").value
+        })
+      });
+      const msg = document.getElementById("prof-msg");
+      msg.textContent = res.ok ? "Profil mis à jour !" : "Erreur lors de la sauvegarde.";
+      refreshProfile();
+    });
+
+    document.getElementById("btn-upload").addEventListener("click", async () => {
+      const fileInput = document.getElementById("upload-file");
+      const msg = document.getElementById("upload-msg");
+      msg.classList.remove("err");
+      if (!fileInput.files.length) {
+        msg.textContent = "Choisis un fichier d'abord.";
+        msg.classList.add("err");
+        return;
+      }
+      const fd = new FormData();
+      fd.append("file", fileInput.files[0]);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: authHeaders(),
+        body: fd
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.textContent = data.error || "Erreur d'upload.";
+        msg.classList.add("err");
+        return;
+      }
+      msg.textContent = `OK : "${data.file}" ajouté à tabs/ !`;
+      fileInput.value = "";
+      refreshProfile();
+    });
+
+    refreshProfile();
+  </script>
+
+
+
+
+
+
+
+
+
+<script id="drupal-auth-tabs-js">
+document.addEventListener("DOMContentLoaded", () => {
+  const tabLogin = document.getElementById("tab-login");
+  const tabRegister = document.getElementById("tab-register");
+  const heading = document.getElementById("auth-heading");
+  const submitBtn = document.getElementById("auth-submit-btn");
+  const msg = document.getElementById("auth-msg");
+  const userInput = document.getElementById("auth-user");
+  const passInput = document.getElementById("auth-pass");
+  if (!tabLogin || !tabRegister || !submitBtn) return;
+
+  let mode = "login";
+
+  function showMsg(text, isErr = false) {
+    if (!msg) return;
+    msg.textContent = text;
+    msg.classList.toggle("err", isErr);
+  }
+
+  function setMode(newMode) {
+    mode = newMode;
+    const isLogin = mode === "login";
+    tabLogin.classList.toggle("active", isLogin);
+    tabRegister.classList.toggle("active", !isLogin);
+    if (heading) heading.textContent = isLogin ? "Se connecter" : "Créer un nouveau compte";
+    submitBtn.textContent = isLogin ? "Se connecter" : "Créer un compte";
+    if (passInput) passInput.autocomplete = isLogin ? "current-password" : "new-password";
+    showMsg("");
+  }
+
+  async function submitAuth() {
+    const username = (userInput?.value || "").trim();
+    const password = passInput?.value || "";
+    if (!username || password.length < 4) {
+      showMsg("Pseudo requis et mot de passe de 4 caractères minimum.", true);
+      return;
+    }
+
+    const endpoint = mode === "login" ? "/api/login" : "/api/register";
+    submitBtn.disabled = true;
+    showMsg("Chargement...");
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username,
+          displayName: username,
+          password
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(data.error || "Erreur lors de l'opération.", true);
+        return;
+      }
+      localStorage.setItem("tabstudio_token", data.token);
+      showMsg(mode === "login" ? "Connexion réussie !" : "Compte créé !");
+      // Recharge la page pour afficher le profil + mettre à jour la navbar
+      window.location.reload();
+    } catch (e) {
+      showMsg("Impossible de joindre le serveur (vérifie python3 serve.py).", true);
+    } finally {
+      submitBtn.disabled = false;
+    }
+  }
+
+  tabLogin.addEventListener("click", () => setMode("login"));
+  tabRegister.addEventListener("click", () => setMode("register"));
+  submitBtn.addEventListener("click", submitAuth);
+
+  [userInput, passInput].forEach(el => {
+    if (!el) return;
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitAuth();
+      }
+    });
+  });
+});
+</script>
+<script id="tabstudio-nav-account">
+document.addEventListener("DOMContentLoaded", async () => {
+  const link = document.getElementById("nav-account-link");
+  const text = document.getElementById("nav-account-text");
+  const icon = document.getElementById("nav-account-icon");
+  const uploadsLink = document.getElementById("nav-uploads-link");
+  const logoutBtn = document.getElementById("nav-logout-btn");
+  if (!link || !text) return;
+
+  if (uploadsLink) uploadsLink.style.setProperty("display", "none", "important");
+  if (logoutBtn) logoutBtn.style.setProperty("display", "none", "important");
+
+  // Action de déconnexion depuis l'icône de la barre de navigation
+  if (logoutBtn && !logoutBtn.dataset.bound) {
+    logoutBtn.dataset.bound = "1";
+    logoutBtn.addEventListener("click", async () => {
+      const tok = localStorage.getItem("tabstudio_token");
+      if (tok) {
+        try {
+          await fetch("/api/logout", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + tok }
+          });
+        } catch (e) {}
+      }
+      localStorage.removeItem("tabstudio_token");
+      window.location.reload();
+    });
+  }
+
+  const token = localStorage.getItem("tabstudio_token");
+  if (!token) {
+    text.textContent = "Se connecter";
+    link.classList.remove("is-logged-in");
+    if (icon) icon.className = "bi bi-box-arrow-in-right";
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/me", {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    if (res.ok) {
+      const me = await res.json();
+      text.textContent = me.displayName || me.username || "Mon profil";
+      link.classList.add("is-logged-in");
+      if (icon) icon.className = "bi bi-person-check-fill";
+      link.title = "Connecté en tant que " + text.textContent;
+      if (uploadsLink) uploadsLink.style.setProperty("display", "inline-flex", "important");
+      if (logoutBtn) logoutBtn.style.setProperty("display", "inline-flex", "important");
+    } else {
+      text.textContent = "Se connecter";
+      link.classList.remove("is-logged-in");
+    }
+  } catch (e) {
+    text.textContent = "Se connecter";
+    link.classList.remove("is-logged-in");
+  }
+});
+</script>
+</body>
+</html>

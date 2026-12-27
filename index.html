@@ -4,99 +4,117 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TabStudio</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 1.5rem 1rem;
-      background: #f9fafb;
-      color: #1f2937;
-    }
-    h1 { margin-bottom: 0.25rem; }
-    .subtitle { margin-top: 0; color: #4b5563; }
-    .controls {
-      display: flex;
-      gap: 0.6rem;
-      margin: 1.25rem 0;
-      flex-wrap: wrap;
-    }
-    .controls input, .controls select {
-      padding: 0.6rem 0.8rem;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      background: #fff;
-      font-size: 0.95rem;
-    }
-    .controls input { flex: 1; min-width: 200px; }
-    .card {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 1rem 1.25rem;
-      margin-bottom: 1rem;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      cursor: pointer;
-    }
-    .card-header h2 { margin: 0; font-size: 1.2rem; }
-    .badge {
-      font-size: 0.8rem;
-      background: #e0e7ff;
-      color: #3730a3;
-      padding: 0.2rem 0.65rem;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .meta { margin: 0.6rem 0 0.3rem; color: #4b5563; font-size: 0.92rem; }
-    .notes { margin: 0.3rem 0 0.8rem; font-size: 0.95rem; }
-    .tab-wrapper { position: relative; }
-    .copy-btn {
-      position: absolute;
-      top: 0.5rem;
-      right: 0.5rem;
-      background: #374151;
-      color: #f9fafb;
-      border: none;
-      border-radius: 5px;
-      padding: 0.25rem 0.6rem;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .copy-btn:hover { background: #4b5563; }
-    pre {
-      background: #111827;
-      color: #f9fafb;
-      padding: 1rem;
-      border-radius: 8px;
-      overflow-x: auto;
-      font-size: 0.9rem;
-      line-height: 1.45;
-      margin: 0;
-    }
-    .hidden { display: none; }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="./src/styles/app.css" />
+
 </head>
 <body>
-  <h1>TabStudio</h1>
-  <p class="subtitle">Application web de gestion, lecture et visualisation de tablatures de guitare.</p>
+  <div class="topbar">
+    <div>
+      <h1 style="margin:0;">TabStudio</h1>
+      <p class="subtitle">Gammes, accords, progressions et métronome intégré.</p>
+    </div>
+    <nav style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+      <a href="index.html" class="nav-link" style="background:#2563eb; color:#fff;"><i class="bi bi-music-note-list"></i> Gammes</a>
+      <a href="progressions.html" class="nav-link" style="background:#e5e7eb; color:#1f2937;"><i class="bi bi-grid-3x3-gap"></i> Progressions</a>
+      <a href="player.html" class="nav-link" style="background:#e5e7eb; color:#1f2937;"><i class="bi bi-file-earmark-music"></i> Lecteur alphaTab</a>
+</nav>
+  <div id="account-zone" style="margin-left:auto; display:flex; align-items:center;">
+  <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="background:transparent !important; border:none !important; padding:0 !important; margin-right:14px !important; color:#0f172a !important; font-size:1.35rem !important; line-height:1 !important; display:none !important; align-items:center !important; text-decoration:none !important;"><i class="bi bi-folder2-open"></i></a>
+  <a href="profile.html" id="nav-account-link" >
+    <i id="nav-account-icon" class="bi bi-box-arrow-in-right"></i>
+    <span id="nav-account-text">Se connecter</span>
+  </a>
+  <button type="button" id="nav-logout-btn" title="Déconnexion" style="display:none; background:transparent !important; border:none !important; padding:0 !important; margin:0 !important; color:#dc2626 !important; font-size:1.35rem !important; line-height:1 !important; cursor:pointer !important; align-items:center !important; justify-content:center !important;"><i class="bi bi-box-arrow-right"></i></button>
+  
+  </div>
 
   <div class="controls">
-    <input id="search" type="text" placeholder="Rechercher un titre ou une note (ex: Dm7, A)..." />
+    <input id="search" type="text" placeholder="Rechercher une gamme ou une note (ex: Do, Pentatonique, Dm7)..." />
     <select id="category-filter">
       <option value="all">Toutes les catégories</option>
-      <option value="Gammes">Gammes</option>
-      <option value="Accords">Accords</option>
+      <option value="Gammes Majeures">Gammes Majeures</option>
+      <option value="Gammes Mineures">Gammes Mineures</option>
+      <option value="Pentatoniques Majeures">Pentatoniques Majeures</option>
+      <option value="Pentatoniques Mineures">Pentatoniques Mineures</option>
+    </select>
+    <select id="item-select" style="flex:1; min-width:220px;">
+      <option value="all">-- Choisir un exercice / Tout afficher --</option>
     </select>
   </div>
 
   <main id="tabs-container"></main>
   <script src="./src/components/app.js"></script>
+
+
+
+
+
+
+
+
+<script id="tabstudio-nav-account">
+document.addEventListener("DOMContentLoaded", async () => {
+  const link = document.getElementById("nav-account-link");
+  const text = document.getElementById("nav-account-text");
+  const icon = document.getElementById("nav-account-icon");
+  const uploadsLink = document.getElementById("nav-uploads-link");
+  const logoutBtn = document.getElementById("nav-logout-btn");
+  if (!link || !text) return;
+
+  if (uploadsLink) uploadsLink.style.setProperty("display", "none", "important");
+  if (logoutBtn) logoutBtn.style.setProperty("display", "none", "important");
+
+  // Action de déconnexion depuis l'icône de la barre de navigation
+  if (logoutBtn && !logoutBtn.dataset.bound) {
+    logoutBtn.dataset.bound = "1";
+    logoutBtn.addEventListener("click", async () => {
+      const tok = localStorage.getItem("tabstudio_token");
+      if (tok) {
+        try {
+          await fetch("/api/logout", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + tok }
+          });
+        } catch (e) {}
+      }
+      localStorage.removeItem("tabstudio_token");
+      window.location.reload();
+    });
+  }
+
+  const token = localStorage.getItem("tabstudio_token");
+  if (!token) {
+    text.textContent = "Se connecter";
+    link.classList.remove("is-logged-in");
+    if (icon) icon.className = "bi bi-box-arrow-in-right";
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/me", {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    if (res.ok) {
+      const me = await res.json();
+      text.textContent = me.displayName || me.username || "Mon profil";
+      link.classList.add("is-logged-in");
+      if (icon) icon.className = "bi bi-person-check-fill";
+      link.title = "Connecté en tant que " + text.textContent;
+      if (uploadsLink) uploadsLink.style.setProperty("display", "inline-flex", "important");
+      if (logoutBtn) logoutBtn.style.setProperty("display", "inline-flex", "important");
+    } else {
+      text.textContent = "Se connecter";
+      link.classList.remove("is-logged-in");
+    }
+  } catch (e) {
+    text.textContent = "Se connecter";
+    link.classList.remove("is-logged-in");
+  }
+});
+</script>
 </body>
 </html>
