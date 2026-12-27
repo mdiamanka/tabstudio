@@ -789,3 +789,38 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
+/* --- Sidebar progressions : titre compact + blocs lisibles --- */
+.sidebar {
+  padding: 0.9rem !important;
+}
+
+.sidebar h2 {
+  font-size: 0.95rem !important;
+  line-height: 1.25 !important;
+  margin: 0 0 0.75rem 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar .saved-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.55rem 0.65rem !important;
+  margin-bottom: 0.5rem !important;
+  font-size: 0.82rem !important;
+  line-height: 1.35 !important;
+  word-break: break-word;
+}
+
+.sidebar .saved-item strong {
+  color: #0f172a;
+}
+
+.sidebar .saved-item code,
+.sidebar .saved-item span {
+  font-size: 0.8rem;
+  color: #334155;
+}
