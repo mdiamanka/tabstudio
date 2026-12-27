@@ -57,145 +57,6 @@
 
 </style>
 
-<style id="tabstudio-navbar-theme">
-  /* Header horizontal sur 1 seule ligne */
-  header, .topbar {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 16px !important;
-    padding: 10px 20px !important;
-    background: #ffffff !important;
-    border-bottom: 1px solid #e5e7eb !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
-    min-height: 60px !important;
-  }
-
-  /* Titre / logo à gauche : compact sans sous-titre encombrant */
-  header h1, .topbar h1 {
-    font-size: 1.05rem !important;
-    font-weight: 700 !important;
-    margin: 0 !important;
-    color: #0f172a !important;
-    white-space: nowrap !important;
-  }
-  header p, .topbar p {
-    display: none !important;
-  }
-
-  /* Barre de liens au centre : texte épuré comme sur la maquette */
-  header nav, .topbar nav {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 18px !important;
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    margin: 0 auto 0 12px !important;
-  }
-
-  header nav a, .topbar nav a, .nav-link {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    padding: 6px 10px !important;
-    border-radius: 8px !important;
-    font-size: 0.9rem !important;
-    font-weight: 500 !important;
-    color: #475569 !important;
-    background: transparent !important;
-    border: none !important;
-    text-decoration: none !important;
-    white-space: nowrap !important;
-    transition: color 0.15s, background 0.15s !important;
-  }
-
-  header nav a:hover, .topbar nav a:hover, .nav-link:hover {
-    color: #0f172a !important;
-    background: #f1f5f9 !important;
-  }
-
-  header nav a.active, .topbar nav a.active, .nav-link.active {
-    color: #0f172a !important;
-    font-weight: 700 !important;
-    background: #f1f5f9 !important;
-    box-shadow: none !important;
-  }
-
-  /* Zone Compte à droite : toujours sur la même ligne */
-  #account-zone {
-    margin-left: auto !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    flex-shrink: 0 !important;
-  }
-
-  #nav-account-link {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 7px !important;
-    padding: 7px 14px !important;
-    border-radius: 999px !important;
-    background: #0f172a !important;
-    color: #ffffff !important;
-    border: 1px solid #0f172a !important;
-    font-size: 0.85rem !important;
-    font-weight: 600 !important;
-    text-decoration: none !important;
-    white-space: nowrap !important;
-    transition: background 0.15s, transform 0.15s !important;
-  }
-
-  #nav-account-link:hover {
-    background: #1e293b !important;
-    transform: translateY(-1px) !important;
-  }
-
-  #nav-account-link.is-logged-in {
-    background: #ecfdf5 !important;
-    color: #065f46 !important;
-    border-color: #10b981 !important;
-  }
-</style>
-<style id="tabstudio-account-icon-only">
-  #account-zone {
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    margin-left: auto !important;
-  }
-  #nav-account-link,
-  #nav-account-link:hover,
-  #nav-account-link.is-logged-in,
-  #nav-account-link.is-logged-in:hover {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border-radius: 0 !important;
-    outline: none !important;
-    transform: none !important;
-    color: #0f172a !important;
-    font-size: 1.4rem !important;
-    line-height: 1 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-  #nav-account-link.is-logged-in {
-    color: #16a34a !important;
-  }
-  #nav-account-link:hover {
-    color: #2563eb !important;
-  }
-  #nav-account-text {
-    display: none !important;
-  }
-</style>
 <style id="drupal-auth-tabs-style">
   #auth-card {
     padding: 0 !important;
@@ -247,7 +108,7 @@
 <body>
   <header class="topbar">
     <div>
-      <h1>TabStudio - Espace Compte</h1>
+      <h1><a href="index.html" class="brand-link">TabStudio</a></h1>
       <p class="subtitle">Connexion, inscription et gestion de ton profil.</p>
     </div>
     <nav class="nav">
@@ -257,7 +118,7 @@
       <button id="theme-toggle" title="Changer de thème"><i class="bi bi-circle-half"></i></button>
     </nav>
     <div id="account-zone" style="margin-left:auto; display:flex; align-items:center;">
-      <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="background:transparent !important; border:none !important; padding:0 !important; margin-right:14px !important; color:#0f172a !important; font-size:1.35rem !important; line-height:1 !important; display:none !important; align-items:center !important; text-decoration:none !important;"><i class="bi bi-folder2-open"></i></a>
+      <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="background:transparent !important; border:none !important; padding:0 !important; margin-right:14px !important; font-size:1.35rem !important; line-height:1 !important; display:none !important; align-items:center !important; text-decoration:none !important;"><i class="bi bi-folder2-open"></i></a>
       <a href="profile.html" id="nav-account-link">
         <i id="nav-account-icon" class="bi bi-box-arrow-in-right"></i>
         <span id="nav-account-text">Se connecter</span>
