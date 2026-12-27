@@ -26,23 +26,165 @@
     }
     #track-info { font-size: 0.85rem; color: #94a3b8; margin-left: auto; }
   </style>
+
+  <style id="layout-960">
+    header, nav {
+      max-width: 100% !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    main,
+    .container,
+    .app-container,
+    .page-container,
+    .piano-wrapper-960,
+    .controls,
+    .toolbar,
+    #piano-container,
+    #controls {
+      max-width: 960px !important;
+      width: 100% !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      box-sizing: border-box !important;
+    }
+    canvas {
+      display: block !important;
+      max-width: 960px !important;
+      width: 100% !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+  </style>
+
+  <style id="minimal-piano-controls">
+    #midi-select {
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.85rem;
+      max-width: 280px;
+      outline: none;
+    }
+    .min-ctrl-btn {
+      background: none;
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 0.3rem 0.5rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      transition: background 0.15s, color 0.15s;
+    }
+    .min-ctrl-btn:hover {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    .tempo-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-left: 0.5rem;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 0.15rem 0.35rem;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+    .tempo-group button {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      cursor: pointer;
+      padding: 0.1rem 0.35rem;
+      font-size: 0.95rem;
+      border-radius: 4px;
+    }
+    .tempo-group button:hover {
+      background: #334155;
+      color: #fff;
+    }
+    #tempo-label {
+      min-width: 2.8rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+
+  <style id="minimal-buttons-override">
+    #btn-play, #btn-stop, #btn-restart,
+    .play, .stop {
+      background: transparent !important;
+      border: 1px solid transparent !important;
+      color: #cbd5e1 !important;
+      box-shadow: none !important;
+      padding: 0.3rem 0.45rem !important;
+      min-width: auto !important;
+      border-radius: 6px !important;
+    }
+    #btn-play:hover, #btn-stop:hover, #btn-restart:hover,
+    .play:hover, .stop:hover {
+      background: #1e293b !important;
+      color: #f8fafc !important;
+    }
+  </style>
+
+  <style id="fix-account-bar">
+    header.topbar {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    header.topbar > nav {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+    }
+    #account-bar, .account-bar, header.topbar a[href*="login"], header.topbar button {
+      flex-shrink: 0 !important;
+      margin-left: auto !important;
+      z-index: 100 !important;
+      color: #e2e8f0 !important;
+    }
+  </style>
 </head>
 <body>
-  <header>
+  <header class="topbar">
+    <div>
+      <h1></h1>
+      <p class="subtitle">Générateur avec diagrammes de manche inspiré du cercle des quintes.</p>
+    </div>
     <nav style="display:flex; gap:1rem; align-items:center; padding:0.75rem 1.25rem; background:#0f172a; color:#fff; flex-wrap:wrap;">
-      <strong>TabStudio</strong>
-      <a href="index.html" style="color:#cbd5e1; text-decoration:none;"><i class="bi bi-music-note-list"></i> Gammes</a>
-      <a href="progressions.html" style="color:#cbd5e1; text-decoration:none;"><i class="bi bi-grid-3x3-gap"></i> Progressions</a>
-      <a href="player.html" style="color:#cbd5e1; text-decoration:none;"><i class="bi bi-file-earmark-music"></i> Lecteur alphaTab</a>
-      <a href="circle.html" style="color:#cbd5e1; text-decoration:none;"><i class="bi bi-circle"></i> Cercle des quintes</a>
-      <a href="piano.html" style="color:#38bdf8; text-decoration:none; font-weight:600;"><i class="bi bi-piano"></i> Piano MIDI</a>
-    </nav>
+      <a href="index.html" title="Accueil TabStudio" style="color:inherit; text-decoration:none; margin-right:0.25rem;"><strong>TabStudio</strong></a>
+      <a href="index.html" title="Gammes" aria-label="Gammes" style="color:#cbd5e1; text-decoration:none;"><i class="bi bi-music-note-list" style="font-size:1.15rem;"></i></a>
+      <a href="progressions.html" title="Progressions" aria-label="Progressions" style="color:#cbd5e1; text-decoration:none;"><i class="bi bi-grid-3x3-gap" style="font-size:1.15rem;"></i></a>
+      <a href="player.html" title="Lecteur alphaTab" aria-label="Lecteur alphaTab" style="color:#cbd5e1; text-decoration:none;"><i class="bi bi-file-earmark-music" style="font-size:1.15rem;"></i></a>
+      <a href="circle.html" title="Cercle des quintes" aria-label="Cercle des quintes" style="color:#cbd5e1; text-decoration:none;"><i class="bi bi-circle" style="font-size:1.15rem;"></i></a>
+      <a href="piano.html" title="Piano MIDI" aria-label="Piano MIDI" style="color:#cbd5e1; text-decoration:none;"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="vertical-align:-3px;"><rect x="1" y="1" width="22" height="16" rx="2"/><line x1="8.33" y1="1" x2="8.33" y2="17"/><line x1="15.66" y1="1" x2="15.66" y2="17"/><rect x="6" y="1" width="4.5" height="9.5" fill="currentColor" stroke="none"/><rect x="13.5" y="1" width="4.5" height="9.5" fill="currentColor" stroke="none"/></svg></a>
+      <a href="/profile.html" title="Se connecter" aria-label="Se connecter" style="margin-left:auto; color:#cbd5e1; text-decoration:none; display:inline-flex; align-items:center;"><i class="bi bi-box-arrow-in-right" style="font-size:1.25rem;"></i></a>
+  </nav>
   </header>
 
   <div class="toolbar">
-    <input type="file" id="midi-input" accept=".mid,.midi" />
-    <button id="btn-play" class="play" title="Lire / Pause"><i class="bi bi-play-fill"></i></button>
-    <button id="btn-stop" class="stop" title="Stop"><i class="bi bi-stop-fill"></i></button>
+    <input type="file" id="midi-input" accept=".mid,.midi" style="display:none;">
+      <select id="midi-select" title="Choisir un fichier MIDI"><option value="">Choisir un fichier MIDI...</option></select>
+    <button id="btn-play" class="min-ctrl-btn play" title="Lire / Pause"><i class="bi bi-play-fill"></i></button>
+    <button id="btn-stop" class="min-ctrl-btn stop" title="Stop"><i class="bi bi-stop-fill"></i></button>
+      <button id="btn-restart" class="min-ctrl-btn" type="button" title="Recommencer" aria-label="Recommencer">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </button>
+      <div class="tempo-group" title="Tempo">
+        <button id="btn-tempo-down" type="button" aria-label="Ralentir">−</button>
+        <span id="tempo-label">100%</span>
+        <button id="btn-tempo-up" type="button" aria-label="Accélérer">+</button>
+      </div>
     <span id="track-info">Chargez un fichier .mid pour commencer</span>
   </div>
 
@@ -150,7 +292,7 @@
         if (n.midi < MIN_MIDI || n.midi > MAX_MIDI) continue;
         const r = keyRect(n.midi, w, h);
         const nh = Math.max(4, yBottom - yTop);
-        ctx.fillStyle = n.track % 2 === 0 ? "#38bdf8" : "#a855f7";
+        ctx.fillStyle = n.track % 2 === 0 ? "#f472b6" : "#a855f7";
         ctx.beginPath();
         ctx.roundRect(r.x + 1, Math.max(0, yTop), Math.max(2, r.w - 2), nh, 4);
         ctx.fill();
@@ -160,7 +302,7 @@
       for (let m = MIN_MIDI; m <= MAX_MIDI; m++) {
         if (IS_BLACK[m % 12]) continue;
         const r = keyRect(m, w, h);
-        ctx.fillStyle = activeSet.has(m) ? "#38bdf8" : "#f8fafc";
+        ctx.fillStyle = activeSet.has(m) ? "#f472b6" : "#f8fafc";
         ctx.fillRect(r.x, kbTop, r.w - 1, r.h);
       }
       // Clavier touches noires
@@ -222,7 +364,7 @@
 
     btnStop.addEventListener("click", stop);
 
-    midiInput.addEventListener("change", async (e) => {
+    if (midiInput) midiInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       stop();
@@ -242,5 +384,218 @@
 
     resize();
   </script>
+  <script src="src/components/account-bar.js"></script>
+
+<script id="piano-controls-js">
+(function () {
+  const select = document.getElementById("midi-select");
+  const btnRestart = document.getElementById("btn-restart");
+  const btnStop = document.getElementById("btn-stop");
+  const btnPlay = document.getElementById("btn-play");
+  const btnDown = document.getElementById("btn-tempo-down");
+  const btnUp = document.getElementById("btn-tempo-up");
+  const tempoLabel = document.getElementById("tempo-label");
+
+  window.tabstudioTempo = 1.0;
+
+  function updateTempo(delta) {
+    window.tabstudioTempo = Math.max(0.5, Math.min(2.0, Math.round((window.tabstudioTempo + delta) * 10) / 10));
+    if (tempoLabel) tempoLabel.textContent = Math.round(window.tabstudioTempo * 100) + "%";
+  }
+  if (btnDown) btnDown.addEventListener("click", () => updateTempo(-0.1));
+  if (btnUp) btnUp.addEventListener("click", () => updateTempo(0.1));
+
+  if (btnRestart) {
+    btnRestart.addEventListener("click", () => {
+      if (btnStop) btnStop.click();
+      setTimeout(() => { if (btnPlay) btnPlay.click(); }, 60);
+    });
+  }
+
+  // Charge la liste des fichiers MIDI depuis /api/midi
+  if (select) {
+    fetch("/api/midi", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((files) => {
+        const list = Array.isArray(files) ? files : (files.files || []);
+        select.innerHTML = '<option value="">Choisir un fichier MIDI...</option>';
+        list.forEach((f) => {
+          const name = typeof f === "string" ? f : (f.name || f.filename || "");
+          if (!name) return;
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          select.appendChild(opt);
+        });
+      })
+      .catch(() => {});
+
+    select.addEventListener("change", async () => {
+      const fname = select.value;
+      if (!fname) return;
+      try {
+        const res = await fetch("/midi/" + encodeURIComponent(fname));
+        if (!res.ok) return;
+        const blob = await res.blob();
+        const file = new File([blob], fname, { type: "audio/midi" });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        const hiddenInput = document.getElementById("midi-input");
+        if (hiddenInput) {
+          hiddenInput.files = dt.files;
+          hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      } catch (e) {
+        console.error("Erreur chargement MIDI:", e);
+      }
+    });
+  }
+})();
+</script>
+
+
+<script id="manual-keys-js">
+(function () {
+  // Mapping AZERTY -> notes MIDI (Do4 = 60 à Mi5 = 76)
+  const keyMap = {
+    "q": 60, "z": 61, "s": 62, "e": 63, "d": 64, "f": 65, "t": 66,
+    "g": 67, "y": 68, "h": 69, "u": 70, "j": 71, "k": 72, "o": 73,
+    "l": 74, "p": 75, "m": 76
+  };
+
+  let fallbackCtx = null;
+  const activeVoices = new Map();
+
+  function getCtx() {
+    if (!fallbackCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) fallbackCtx = new AC();
+    }
+    if (fallbackCtx && fallbackCtx.state === "suspended") fallbackCtx.resume();
+    return fallbackCtx;
+  }
+
+  function playNote(midi, id) {
+    if (activeVoices.has(id)) return;
+    // Priorité au moteur studioPiano (Salamander) s'il est chargé
+    if (window.studioPiano && typeof window.studioPiano.triggerAttack === "function") {
+      try {
+        const names = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+        const name = names[midi % 12] + (Math.floor(midi / 12) - 1);
+        window.studioPiano.triggerAttack(name);
+        activeVoices.set(id, { type: "tone", name });
+      } catch (e) {}
+    } else {
+      const ctx = getCtx();
+      if (!ctx) return;
+      const freq = 440 * Math.pow(2, (midi - 69) / 12);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(midi < 60 ? 0.3 : 0.2, ctx.currentTime + 0.015);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      activeVoices.set(id, { type: "osc", osc, gain, ctx });
+    }
+    if (typeof window.activeManualNotes?.add === "function") window.activeManualNotes.add(midi);
+  }
+
+  function stopNote(midi, id) {
+    const voice = activeVoices.get(id);
+    if (!voice) return;
+    activeVoices.delete(id);
+    if (voice.type === "tone" && window.studioPiano?.triggerRelease) {
+      try { window.studioPiano.triggerRelease(voice.name); } catch (e) {}
+    } else if (voice.type === "osc") {
+      try {
+        const now = voice.ctx.currentTime;
+        voice.gain.gain.cancelScheduledValues(now);
+        voice.gain.gain.setValueAtTime(Math.max(0.001, voice.gain.gain.value), now);
+        voice.gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        voice.osc.stop(now + 0.09);
+      } catch (e) {}
+    }
+    if (typeof window.activeManualNotes?.delete === "function") window.activeManualNotes.delete(midi);
+  }
+
+  // Touches clavier AZERTY
+  window.addEventListener("keydown", (e) => {
+    if (e.repeat || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    const k = e.key.toLowerCase();
+    if (keyMap[k] !== undefined) playNote(keyMap[k], "kb-" + k);
+  });
+
+  window.addEventListener("keyup", (e) => {
+    const k = e.key.toLowerCase();
+    if (keyMap[k] !== undefined) stopNote(keyMap[k], "kb-" + k);
+  });
+
+  // Clic souris directement sur le bas du canvas (zone du clavier)
+  const canvas = document.querySelector("canvas");
+  if (canvas) {
+    let mouseMidi = null;
+    function midiFromEvent(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (y < rect.height * 0.72) return null; // Uniquement sur la zone des touches
+      const whiteCount = 52; // 88 touches standard
+      const idx = Math.floor((x / rect.width) * whiteCount);
+      const scaleOffsets = [0, 2, 4, 5, 7, 9, 11];
+      const baseOct = Math.floor(idx / 7);
+      const step = idx % 7;
+      return Math.max(21, Math.min(108, 21 + baseOct * 12 + scaleOffsets[step]));
+    }
+
+    canvas.addEventListener("mousedown", (e) => {
+      const m = midiFromEvent(e);
+      if (m !== null) {
+        mouseMidi = m;
+        playNote(m, "mouse");
+      }
+    });
+    window.addEventListener("mouseup", () => {
+      if (mouseMidi !== null) {
+        stopNote(mouseMidi, "mouse");
+        mouseMidi = null;
+      }
+    });
+  }
+})();
+</script>
+
+<script id="keys-glow-js">
+    // Effet glow sur les touches actives (injecté proprement autour du draw)
+    if (!window.__glowWrapped) {
+      window.__glowWrapped = true;
+      const origFillRect = CanvasRenderingContext2D.prototype.fillRect;
+      CanvasRenderingContext2D.prototype.fillRect = function (x, y, w, h) {
+        const fs = String(this.fillStyle || "").toLowerCase();
+        const isBass = fs.includes("a855f7") || fs.includes("168, 85, 247");
+        const isTreble = fs.includes("f472b6") || fs.includes("244, 114, 182");
+        if (isBass || isTreble) {
+          this.save();
+          this.shadowColor = isBass ? "#a855f7" : "#f472b6";
+          this.shadowBlur = 18;
+          origFillRect.call(this, x, y, w, h);
+          // Petit éclat blanc en haut de la touche active
+          if (y > this.canvas.height * 0.65) {
+            const grad = this.createLinearGradient(x, y, x, y + Math.min(h, 28));
+            grad.addColorStop(0, "rgba(255, 255, 255, 0.75)");
+            grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+            this.shadowBlur = 0;
+            this.fillStyle = grad;
+            origFillRect.call(this, x, y, w, Math.min(h, 28));
+          }
+          this.restore();
+          return;
+        }
+        return origFillRect.call(this, x, y, w, h);
+      };
+    }
+</script>
 </body>
 </html>
