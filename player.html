@@ -669,11 +669,24 @@
       document.getElementById("file-name").textContent = file.name;
       document.getElementById("sheet-placeholder").style.display = "none";
 
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        api.load(new Uint8Array(ev.target.result));
-      };
-      reader.readAsArrayBuffer(file);
+      const libSel = document.getElementById("library-select") || document.querySelector("select");
+  if (libSel) {
+    let localOpt = libSel.querySelector('option[value="__local__"]');
+    if (!localOpt) {
+      localOpt = document.createElement("option");
+      localOpt.value = "__local__";
+      libSel.insertBefore(localOpt, libSel.firstChild);
+    }
+    localOpt.textContent = file.name;
+    libSel.value = "__local__";
+  }
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    api.load(new Uint8Array(ev.target.result));
+  };
+  reader.readAsArrayBuffer(file);
+  e.target.value = "";
     });
 
     document.getElementById("play-btn").addEventListener("click", () => api.playPause());
@@ -758,8 +771,12 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       // Chargement automatique de la 1re partition par défaut
-      if (files.length > 0) {
-        const firstFile = files[0];
+      const urlFile = new URLSearchParams(window.location.search).get("file");
+        if (urlFile && files.includes(urlFile)) {
+          libSel.value = "tabs/" + urlFile;
+          loadFromLibrary("tabs/" + urlFile, urlFile);
+        } else if (files.length > 0) {
+          const firstFile = files[0];
         const firstPath = "tabs/" + firstFile;
         libSel.value = firstPath;
         setTimeout(() => loadFromLibrary(firstPath, firstFile), 300);
