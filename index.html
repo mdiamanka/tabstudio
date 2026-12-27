@@ -35,17 +35,18 @@
   <div class="controls">
     <input id="search" type="text" placeholder="Rechercher une gamme ou une note (ex: Do, Pentatonique, Dm7)..." />
     <select id="category-filter">
-      <option value="all">Toutes les catégories</option>
+<option value="all">Toutes les catégories</option>
       <option value="Gammes Majeures">Gammes Majeures</option>
       <option value="Gammes Mineures">Gammes Mineures</option>
       <option value="Pentatoniques Majeures">Pentatoniques Majeures</option>
       <option value="Pentatoniques Mineures">Pentatoniques Mineures</option>
+        <option value="Mes gammes téléchargées">Mes gammes téléchargées</option>
     </select>
-    <select id="item-select" style="flex:1; min-width:220px;">
+      <select id="item-select" style="flex:1; min-width:220px;">
       <option value="all">-- Choisir un exercice / Tout afficher --</option>
     </select>
-  </div>
-
+      <a href="uploads.html#custom-scale-form" style="background:#2563eb; color:#fff; padding:0.55rem 0.9rem; border-radius:8px; text-decoration:none; font-weight:600; font-size:0.85rem; white-space:nowrap; display:inline-flex; align-items:center; gap:0.35rem;"><i class="bi bi-plus-lg"></i> Ajouter une gamme</a>
+    </div>
   <main id="tabs-container"></main>
   <script src="./src/components/app.js"></script>
 
