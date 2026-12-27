@@ -236,7 +236,7 @@
       <a href="index.html" class="nav-link"><i class="bi bi-music-note-list"></i> Gammes</a>
       <a href="progressions.html" class="nav-link"><i class="bi bi-grid-3x3-gap"></i> Progressions</a>
       <a href="player.html" class="nav-link"><i class="bi bi-file-earmark-music"></i> Lecteur alphaTab</a>
-    </nav>
+</nav>
     <div id="account-zone" style="margin-left:auto; display:flex; align-items:center;">
       <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="background:transparent !important; border:none !important; padding:0 !important; margin-right:14px !important; font-size:1.35rem !important; line-height:1 !important; display:none !important; align-items:center !important; text-decoration:none !important;"><i class="bi bi-folder2-open"></i></a>
       <a href="profile.html" id="nav-account-link">
@@ -281,7 +281,61 @@
       <h2><i class="bi bi-compass"></i> Suggestions <span id="suggestions-count" class="badge">0</span></h2>
       <div id="suggestions-grid"></div>
     </aside>
-  </main>
+  
+  <section class="card" style="margin-top:1.25rem; padding:1.25rem;">
+    <h2 style="margin-top:0;">Ajouter une gamme personnalisée</h2>
+    <p style="font-size:0.9rem; color:#475569; margin-top:0;">
+      Écris ta propre gamme / tablature ASCII et associe un fichier Guitar Pro (<code>.gp</code>, <code>.gp5</code>, <code>.gpx</code>, <code>.xml</code>) optionnel.
+    </p>
+    <form id="custom-scale-form" style="display:grid; gap:0.75rem;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.75rem;">
+        <label style="display:flex; flex-direction:column; gap:0.25rem; font-size:0.85rem; font-weight:600;">
+          Nom de la gamme *
+          <input type="text" name="name" required placeholder="Ex: Do Majeur (Position 1 - 3NPS)" style="padding:0.5rem; border:1px solid #cbd5e1; border-radius:6px;" />
+        </label>
+        <label style="display:flex; flex-direction:column; gap:0.25rem; font-size:0.85rem; font-weight:600;">
+          Catégorie
+          <input type="text" name="category" value="Gammes Perso" style="padding:0.5rem; border:1px solid #cbd5e1; border-radius:6px;" />
+        </label>
+        <label style="display:flex; flex-direction:column; gap:0.25rem; font-size:0.85rem; font-weight:600;">
+          Tonalité
+          <input type="text" name="root" value="C" placeholder="Ex: C, Am, D..." style="padding:0.5rem; border:1px solid #cbd5e1; border-radius:6px;" />
+        </label>
+        <label style="display:flex; flex-direction:column; gap:0.25rem; font-size:0.85rem; font-weight:600;">
+          Accordage
+          <input type="text" name="tuning" value="E A D G B E" style="padding:0.5rem; border:1px solid #cbd5e1; border-radius:6px;" />
+        </label>
+      </div>
+
+      <label style="display:flex; flex-direction:column; gap:0.25rem; font-size:0.85rem; font-weight:600;">
+        Notes
+        <input type="text" name="notes" placeholder="Ex: C - D - E - F - G - A - B" style="padding:0.5rem; border:1px solid #cbd5e1; border-radius:6px;" />
+      </label>
+
+      <label style="display:flex; flex-direction:column; gap:0.25rem; font-size:0.85rem; font-weight:600;">
+        Tablature ASCII (optionnel)
+        <textarea name="tab_ascii" rows="6" placeholder="e|-------------------|&#10;B|-------------------|&#10;G|-------------------|&#10;D|-------------------|&#10;A|-------------------|&#10;E|-------------------|" style="padding:0.5rem; border:1px solid #cbd5e1; border-radius:6px; font-family:monospace;"></textarea>
+      </label>
+
+      <label style="display:flex; flex-direction:column; gap:0.25rem; font-size:0.85rem; font-weight:600;">
+        Fichier Guitar Pro (.gp, .gp3-.gp5, .gpx, .xml) — optionnel
+        <input type="file" name="file" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml" />
+      </label>
+
+      <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+        <button type="submit" style="background:#2563eb; color:#fff; border:none; padding:0.6rem 1.1rem; border-radius:8px; font-weight:600; cursor:pointer;">
+          Enregistrer la gamme
+        </button>
+        <span id="custom-scale-status" style="font-size:0.88rem;"></span>
+      </div>
+    </form>
+
+    <hr style="margin:1.25rem 0; border:none; border-top:1px solid #e2e8f0;" />
+    <h3 style="margin:0 0 0.75rem 0; font-size:1rem;">Mes gammes enregistrées</h3>
+    <div id="custom-scales-list" style="display:grid; gap:0.6rem; font-size:0.9rem;"></div>
+  </section>
+
+</main>
 
   <script>
     const token = localStorage.getItem("tabstudio_token") || "";
@@ -497,5 +551,71 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch (e) {}
 });
 </script>
+
+<script id="custom-scales-js">
+(function() {
+  const form = document.getElementById("custom-scale-form");
+  const statusEl = document.getElementById("custom-scale-status");
+  const listEl = document.getElementById("custom-scales-list");
+
+  async function loadCustomScales() {
+    if (!listEl) return;
+    try {
+      const res = await fetch("/api/custom-scales");
+      const data = await res.json();
+      const items = data.scales || [];
+      if (!items.length) {
+        listEl.innerHTML = '<p style="color:#64748b; margin:0;">Aucune gamme personnalisée pour l’instant.</p>';
+        return;
+      }
+      listEl.innerHTML = items.map(s => {
+        const gpLink = s.gp_file
+          ? `<a href="player.html?file=${encodeURIComponent(s.gp_file)}" style="color:#2563eb; font-weight:600; text-decoration:none;">Ouvrir dans alphaTab</a>`
+          : '';
+        const notes = s.notes ? ` · ${s.notes}` : '';
+        return `
+          <div style="padding:0.65rem 0.85rem; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+            <div>
+              <strong>${s.name}</strong>
+              <div style="font-size:0.8rem; color:#475569;">${s.category} · ${s.root} · ${s.tuning}${notes}</div>
+            </div>
+            ${gpLink}
+          </div>
+        `;
+      }).join("");
+    } catch (err) {
+      listEl.innerHTML = '<p style="color:#dc2626; margin:0;">Erreur de chargement des gammes.</p>';
+    }
+  }
+
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusEl.style.color = "#475569";
+      statusEl.textContent = "Enregistrement...";
+      const fd = new FormData(form);
+      try {
+        const res = await fetch("/api/custom-scales", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) {
+          statusEl.style.color = "#dc2626";
+          statusEl.textContent = data.error || "Erreur lors de l’enregistrement.";
+          return;
+        }
+        statusEl.style.color = "#16a34a";
+        statusEl.textContent = "Gamme enregistrée !";
+        form.reset();
+        loadCustomScales();
+      } catch (err) {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "Erreur réseau.";
+      }
+    });
+  }
+
+  loadCustomScales();
+})();
+</script>
+
 </body>
 </html>
