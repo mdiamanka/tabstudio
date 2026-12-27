@@ -234,6 +234,22 @@ class TabStudioHandler(SimpleHTTPRequestHandler):
             save_users(users)
             return self.send_json(200, {"ok": True, "file": filename})
 
+        if path == "/api/custom-scales/delete":
+            username = self.get_current_user()
+            if not username:
+                return self.send_json(401, {"error": "Connecte-toi pour supprimer une gamme."})
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+            scale_id = (body.get("id") or "").strip()
+            if not scale_id:
+                return self.send_json(400, {"error": "ID manquant."})
+            scales = load_custom_scales()
+            new_scales = [s for s in scales if s.get("id") != scale_id]
+            if len(new_scales) == len(scales):
+                return self.send_json(404, {"error": "Gamme introuvable."})
+            save_custom_scales(new_scales)
+            return self.send_json(200, {"ok": True})
+
         if path == "/api/custom-scales":
             username = self.get_current_user()
             if not username:

@@ -579,7 +579,10 @@ document.addEventListener("DOMContentLoaded", async () => {
               <strong>${s.name}</strong>
               <div style="font-size:0.8rem; color:#475569;">${s.category} · ${s.root} · ${s.tuning}${notes}</div>
             </div>
-            ${gpLink}
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              ${gpLink}
+              <button type="button" onclick="deleteCustomScale('${s.id}')" style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; padding:0.3rem 0.65rem; border-radius:6px; font-size:0.8rem; font-weight:600; cursor:pointer;">Supprimer</button>
+            </div>
           </div>
         `;
       }).join("");
@@ -595,7 +598,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       statusEl.textContent = "Enregistrement...";
       const fd = new FormData(form);
       try {
-        const res = await fetch("/api/custom-scales", { method: "POST", body: fd });
+        const res = await fetch("/api/custom-scales", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + (localStorage.getItem("tabstudio_token") || "") },
+          body: fd
+        });
         const data = await res.json();
         if (!res.ok) {
           statusEl.style.color = "#dc2626";
@@ -612,6 +619,25 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     });
   }
+
+  window.deleteCustomScale = async function(id) {
+    if (!confirm("Supprimer cette gamme personnalisée ?")) return;
+    try {
+      const res = await fetch("/api/custom-scales/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (localStorage.getItem("tabstudio_token") || "") },
+        body: JSON.stringify({ id })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Erreur lors de la suppression.");
+        return;
+      }
+      loadCustomScales();
+    } catch (err) {
+      alert("Erreur réseau.");
+    }
+  };
 
   loadCustomScales();
 })();
