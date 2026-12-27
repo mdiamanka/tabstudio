@@ -326,3 +326,466 @@ pre {
   margin-left: 0 !important;
   margin-right: 0 !important;
 }
+
+/* --- Progressions & diagrammes d'accords --- */
+.layout {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.75rem 0 1rem;
+  font-size: 0.9rem;
+  color: #4b5563;
+}
+
+.legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-gen {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.chord-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.chord-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.chord-title {
+  margin: 0 0 0.2rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.chord-sub {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.chord-card svg {
+  width: 100%;
+  max-width: 170px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* --- Alignement propre de la topbar et de la zone compte --- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  max-width: 1120px;
+  margin: 0 auto 1.25rem;
+  padding: 0.9rem 1rem;
+}
+
+.topbar .nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+#account-zone {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+#nav-account-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: #0f172a;
+  font-weight: 500;
+}
+
+#nav-account-link:hover {
+  color: #2563eb;
+}
+
+#nav-logout-btn {
+  margin-left: 0.25rem;
+}
+
+/* --- Zone compte : icônes uniquement (comme player.html) --- */
+#nav-account-text {
+  display: none !important;
+}
+
+#nav-account-link {
+  font-size: 1.35rem !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+#nav-account-icon {
+  font-size: 1.35rem !important;
+  line-height: 1 !important;
+}
+
+/* --- Couleurs & interactivité unifiées des 3 icônes de compte --- */
+#nav-uploads-link,
+#nav-account-link,
+#nav-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem !important;
+  line-height: 1 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0.25rem !important;
+  margin: 0 !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+#nav-uploads-link {
+  color: #0f172a !important;
+}
+
+#nav-account-link {
+  color: #0f172a !important;
+}
+
+#nav-account-link .bi-person-check-fill,
+#nav-account-link .bi-person-check {
+  color: #16a34a !important;
+}
+
+#nav-logout-btn {
+  color: #dc2626 !important;
+}
+
+#nav-uploads-link:hover,
+#nav-account-link:hover,
+#nav-logout-btn:hover {
+  transform: scale(1.15);
+  opacity: 0.85;
+}
+
+/* --- Barre de navigation sticky en haut --- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #0f172a;
+  color: #f8fafc;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.topbar h1,
+.topbar .brand-link {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.topbar .subtitle {
+  color: #94a3b8;
+}
+
+.topbar .nav-link {
+  color: #e2e8f0;
+}
+
+.topbar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.topbar .nav-link.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+#nav-uploads-link {
+  color: #f8fafc !important;
+}
+
+#nav-account-link {
+  color: #f8fafc !important;
+}
+
+/* --- Navbar noire pleine largeur, fine & sticky (inspiration Brand | Links | Icons) --- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 0 1.25rem 0 !important;
+  padding: 0 1.5rem !important;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1.5rem;
+  background: #1e1e1e !important;
+  color: #f3f4f6 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+.topbar > div:first-child {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.topbar h1,
+.topbar .brand-link {
+  margin: 0 !important;
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  letter-spacing: 0.01em;
+}
+
+.topbar .subtitle {
+  display: none !important;
+}
+
+.topbar .nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.topbar .nav-link {
+  padding: 0.35rem 0.65rem !important;
+  font-size: 0.92rem !important;
+  font-weight: 500;
+  color: #9ca3af !important;
+  background: transparent !important;
+  border-radius: 6px;
+  text-decoration: none !important;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.topbar .nav-link:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.topbar .nav-link.active {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+#account-zone {
+  margin-left: auto !important;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-shrink: 0;
+}
+
+#nav-uploads-link,
+#nav-account-link {
+  color: #d1d5db !important;
+}
+
+#nav-uploads-link:hover,
+#nav-account-link:hover {
+  color: #ffffff !important;
+}
+
+/* --- Fix final navbar : 100% bord à bord, zéro contour, couleurs nettes --- */
+html,
+body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+.topbar {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 0 1.25rem 0 !important;
+  padding: 0 1.5rem !important;
+  background: #1e1e1e !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+.topbar .nav-link,
+.topbar .nav-link:hover,
+.topbar .nav-link.active,
+.topbar .nav-link:focus {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.topbar .nav-link {
+  background: transparent !important;
+  color: #cbd5e1 !important;
+}
+
+.topbar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+.topbar .nav-link.active {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+
+/* Icône dossier bien visible sur fond noir */
+#nav-uploads-link {
+  color: #e2e8f0 !important;
+}
+
+#nav-uploads-link:hover {
+  color: #ffffff !important;
+}
+
+/* Icône profil vert lisible */
+#nav-account-link .bi-person-check-fill,
+#nav-account-link .bi-person-check {
+  color: #22c55e !important;
+}
+
+/* Icône déconnexion rouge lisible */
+#nav-logout-btn {
+  color: #ef4444 !important;
+}
+
+/* --- Icône Mes partitions bien visible sur fond noir --- */
+#nav-uploads-link,
+#nav-uploads-link i {
+  color: #f1f5f9 !important;
+}
+
+#nav-uploads-link:hover,
+#nav-uploads-link:hover i {
+  color: #38bdf8 !important;
+}
+
+/* --- Mise en page 2 colonnes avec sidebar sur progressions.html --- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1.25rem;
+  align-items: start;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 72px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.sidebar .saved-item {
+  padding: 0.6rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #f8fafc;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: static;
+  }
+}
+
+/* --- 4 accords toujours sur la même ligne sur progressions.html --- */
+.chord-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0.75rem !important;
+}
+
+.chord-card {
+  padding: 0.75rem 0.5rem !important;
+}
+
+.chord-card svg {
+  max-width: 145px !important;
+}
+
+@media (max-width: 720px) {
+  .chord-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
