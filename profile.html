@@ -242,24 +242,28 @@
     width: auto;
   }
 </style>
+  <link rel="stylesheet" href="./src/styles/app.css" />
 </head>
 <body>
-  <header>
-    <h1><i class="bi bi-person-circle"></i> TabStudio — Espace Compte</h1>
-    <nav>
-      <a href="index.html"><i class="bi bi-music-note-list"></i> Gammes</a>
-      <a href="progressions.html"><i class="bi bi-grid-3x3"></i> Progressions</a>
-      <a href="player.html"><i class="bi bi-play-circle"></i> Lecteur</a>
+  <header class="topbar">
+    <div>
+      <h1>TabStudio - Espace Compte</h1>
+      <p class="subtitle">Connexion, inscription et gestion de ton profil.</p>
+    </div>
+    <nav class="nav">
+      <a href="index.html" class="nav-link"><i class="bi bi-music-note-list"></i> Gammes</a>
+      <a href="progressions.html" class="nav-link"><i class="bi bi-grid-3x3-gap"></i> Progressions</a>
+      <a href="player.html" class="nav-link"><i class="bi bi-file-earmark-music"></i> Lecteur alphaTab</a>
       <button id="theme-toggle" title="Changer de thème"><i class="bi bi-circle-half"></i></button>
     </nav>
-  <div id="account-zone" style="margin-left:auto; display:flex; align-items:center;">
-  <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="background:transparent !important; border:none !important; padding:0 !important; margin-right:14px !important; color:#0f172a !important; font-size:1.35rem !important; line-height:1 !important; display:none !important; align-items:center !important; text-decoration:none !important;"><i class="bi bi-folder2-open"></i></a>
-  <a href="profile.html" id="nav-account-link" >
-    <i id="nav-account-icon" class="bi bi-box-arrow-in-right"></i>
-    <span id="nav-account-text">Se connecter</span>
-  </a>
-  <button type="button" id="nav-logout-btn" title="Déconnexion" style="display:none; background:transparent !important; border:none !important; padding:0 !important; margin:0 !important; color:#dc2626 !important; font-size:1.35rem !important; line-height:1 !important; cursor:pointer !important; align-items:center !important; justify-content:center !important;"><i class="bi bi-box-arrow-right"></i></button>
-  
+    <div id="account-zone" style="margin-left:auto; display:flex; align-items:center;">
+      <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="background:transparent !important; border:none !important; padding:0 !important; margin-right:14px !important; color:#0f172a !important; font-size:1.35rem !important; line-height:1 !important; display:none !important; align-items:center !important; text-decoration:none !important;"><i class="bi bi-folder2-open"></i></a>
+      <a href="profile.html" id="nav-account-link">
+        <i id="nav-account-icon" class="bi bi-box-arrow-in-right"></i>
+        <span id="nav-account-text">Se connecter</span>
+      </a>
+      <button type="button" id="nav-logout-btn" title="Déconnexion" style="display:none; background:transparent !important; border:none !important; padding:0 !important; margin:0 !important; color:#dc2626 !important; font-size:1.35rem !important; line-height:1 !important; cursor:pointer !important; align-items:center !important; justify-content:center !important;"><i class="bi bi-box-arrow-right"></i></button>
+    </div>
   </header>
 
   <main>
