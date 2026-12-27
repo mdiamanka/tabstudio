@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabStudio — Cercle des quintes & Cadences</title>
+  <link rel="stylesheet" href="src/styles/app.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+    body {
+      margin: 0;
+      background: #f5efe0;
+      color: #1e293b;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .page-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.5rem 1rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .page-title {
+      margin: 0.25rem 0 0.1rem;
+      font-size: 1.35rem;
+      letter-spacing: 0.05em;
+      color: #1d2e3d;
+    }
+    .page-subtitle {
+      margin: 0 0 0.6rem;
+      font-style: italic;
+      color: #475569;
+      font-size: 0.88rem;
+    }
+    #cof-svg {
+      width: auto;
+      height: auto;
+      max-width: min(92vw, 560px);
+      max-height: calc(100vh - 155px);
+      margin: 0 auto;
+      display: block;
+      user-select: none;
+      filter: drop-shadow(0 8px 20px rgba(15, 23, 42, 0.2));
+    }
+    .legend-row { display: none; }
+    .cof-slice {
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+    .cof-slice:hover { filter: brightness(0.92); }
+    .legend-row {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-top: 1.25rem;
+      font-family: system-ui, sans-serif;
+      font-size: 0.9rem;
+    }
+    .legend-box {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      background: #1d2e3d;
+      color: #f8fafc;
+    }
+    .legend-box.maj { border: 2px solid #d1605b; }
+    .legend-box.min { border: 2px solid #6ba37d; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav style="display:flex; gap:1rem; align-items:center; padding:0.75rem 1.25rem; background:#0f172a; color:#fff; flex-wrap:wrap; font-family:system-ui, sans-serif;">
+      <strong>TabStudio</strong>
+      <a href="index.html" style="color:#cbd5e1; text-decoration:none;"><i class="bi bi-music-note-list"></i> Gammes</a>
+      <a href="progressions.html" style="color:#cbd5e1; text-decoration:none;"><i class="bi bi-grid-3x3-gap"></i> Progressions</a>
+      <a href="player.html" style="color:#cbd5e1; text-decoration:none;"><i class="bi bi-file-earmark-music"></i> Lecteur alphaTab</a>
+      <a href="circle.html" style="color:#f5d076; text-decoration:none; font-weight:600;"><i class="bi bi-circle"></i> Cercle des quintes</a>
+      <a href="piano.html" style="color:#cbd5e1; text-decoration:none;"><i class="bi bi-piano"></i> Piano MIDI</a>
+    </nav>
+  </header>
+
+  <main class="page-wrap">
+    <h1 class="page-title">CERCLE DES QUINTES &amp; CADENCES</h1>
+    <p class="page-subtitle">Cliquez sur une tonalité pour afficher ses accords majeurs (IV – I – V) et mineurs (ii – vi – iii) au clavier</p>
+
+    <svg id="cof-svg" viewBox="-320 -320 640 640"></svg>
+
+    <div class="legend-row">
+      <div class="legend-box maj"><strong>Cadence majeure</strong> : IV (Subdominante) • I (Tonique) • V (Dominante)</div>
+      <div class="legend-box min"><strong>Cadence mineure</strong> : ii • vi (Tonique min.) • iii</div>
+    </div>
+  </main>
+
+  <script>
+    // Notes en demi-tons (0=C ... 11=B)
+    const KEYS = [
+      { maj: "C",     min: "Am",  sig: "",         r: 0 },
+      { maj: "G",     min: "Em",  sig: "♯",        r: 7 },
+      { maj: "D",     min: "Bm",  sig: "♯♯",       r: 2 },
+      { maj: "A",     min: "F♯m", sig: "♯♯♯",      r: 9 },
+      { maj: "E",     min: "C♯m", sig: "♯♯♯♯",     r: 4 },
+      { maj: "B/C♭",  min: "G♯m", sig: "♯♯♯♯♯",    r: 11 },
+      { maj: "F♯/G♭", min: "D♯m", sig: "♯♯♯♯♯♯",   r: 6 },
+      { maj: "D♭",    min: "B♭m", sig: "♭♭♭♭♭",    r: 1 },
+      { maj: "A♭",    min: "Fm",  sig: "♭♭♭♭",     r: 8 },
+      { maj: "E♭",    min: "Cm",  sig: "♭♭♭",      r: 3 },
+      { maj: "B♭",    min: "Gm",  sig: "♭♭",       r: 10 },
+      { maj: "F",     min: "Dm",  sig: "♭",        r: 5 }
+    ];
+
+    const svg = document.getElementById("cof-svg");
+    const NS = "http://www.w3.org/2000/svg";
+    let activeIdx = 0;
+
+    function el(tag, attrs, parent) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function arcPath(rIn, rOut, a0, a1) {
+      const x0 = Math.cos(a0) * rOut, y0 = Math.sin(a0) * rOut;
+      const x1 = Math.cos(a1) * rOut, y1 = Math.sin(a1) * rOut;
+      const x2 = Math.cos(a1) * rIn,  y2 = Math.sin(a1) * rIn;
+      const x3 = Math.cos(a0) * rIn,  y3 = Math.sin(a0) * rIn;
+      return `M ${x0} ${y0} A ${rOut} ${rOut} 0 0 1 ${x1} ${y1} L ${x2} ${y2} A ${rIn} ${rIn} 0 0 0 ${x3} ${y3} Z`;
+    }
+
+    // Dessine une mini-carte d'accord avec clavier de piano (1 octave : C à B)
+    function drawMiniKeyboard(parent, x, y, label, degree, rootSemi, isMinor, borderColor, bgColor, highlightColor) {
+      const g = el("g", { transform: `translate(${x}, ${y})` }, parent);
+      const chordNotes = isMinor
+        ? [rootSemi % 12, (rootSemi + 3) % 12, (rootSemi + 7) % 12]
+        : [rootSemi % 12, (rootSemi + 4) % 12, (rootSemi + 7) % 12];
+
+      // Carte
+      el("rect", {
+        x: -44, y: -32, width: 88, height: 64, rx: 6,
+        fill: bgColor, stroke: borderColor, "stroke-width": 2.5
+      }, g);
+
+      // Nom de l'accord
+      const tName = el("text", {
+        x: 0, y: -14, "text-anchor": "middle",
+        fill: "#1d2e3d", "font-size": "13", "font-weight": "700",
+        "font-family": "system-ui, sans-serif"
+      }, g);
+      tName.textContent = label;
+
+      // Clavier 7 touches blanches (C,D,E,F,G,A,B)
+      const whites = [0, 2, 4, 5, 7, 9, 11];
+      const blacks = [
+        { s: 1, pos: 0.7 }, { s: 3, pos: 1.7 },
+        { s: 6, pos: 3.7 }, { s: 8, pos: 4.7 }, { s: 10, pos: 5.7 }
+      ];
+      const kw = 10.6;
+      const kx0 = -(kw * 7) / 2;
+      const ky0 = -6;
+      const kh = 30;
+
+      whites.forEach((semi, i) => {
+        const hit = chordNotes.includes(semi);
+        el("rect", {
+          x: kx0 + i * kw, y: ky0, width: kw, height: kh,
+          fill: hit ? highlightColor : "#fffdf7",
+          stroke: "#1d2e3d", "stroke-width": 0.9
+        }, g);
+      });
+
+      blacks.forEach(b => {
+        const hit = chordNotes.includes(b.s);
+        el("rect", {
+          x: kx0 + b.pos * kw, y: ky0, width: kw * 0.62, height: kh * 0.6,
+          fill: hit ? highlightColor : "#1d2e3d",
+          stroke: "#1d2e3d", "stroke-width": 0.7
+        }, g);
+      });
+
+      // Degré en dessous
+      const tDeg = el("text", {
+        x: 0, y: 44, "text-anchor": "middle",
+        fill: "#cbd5e1", "font-size": "10", "font-weight": "600",
+        "font-family": "system-ui, sans-serif"
+      }, g);
+      tDeg.textContent = degree;
+    }
+
+    function render() {
+      svg.innerHTML = "";
+      const step = (Math.PI * 2) / 12;
+
+      // Anneau extérieur (style AMA crème / sauge) avec rotation auto vers le haut
+      const rotOffset = -activeIdx * step;
+      KEYS.forEach((k, i) => {
+        const a0 = -Math.PI / 2 - step / 2 + i * step + rotOffset;
+        const a1 = a0 + step;
+        const aMid = (a0 + a1) / 2;
+        const isActive = i === activeIdx;
+        const isSub = i === (activeIdx + 11) % 12;
+        const isDom = i === (activeIdx + 1) % 12;
+
+        let fill = i % 2 === 0 ? "#eddca9" : "#c7d1c5";
+        if (isActive) fill = "#f5d076";
+        else if (isSub || isDom) fill = i % 2 === 0 ? "#e6d19a" : "#b8c7b6";
+
+        const p = el("path", {
+          d: arcPath(215, 298, a0, a1),
+          fill,
+          stroke: "#1d2e3d",
+          "stroke-width": isActive ? "4" : "2.5"
+        }, svg);
+        p.classList.add("cof-slice");
+        p.addEventListener("click", () => { activeIdx = i; render(); });
+
+        const tx = Math.cos(aMid) * 260;
+        const ty = Math.sin(aMid) * 260;
+        const tMaj = el("text", {
+          x: tx, y: ty - 4, "text-anchor": "middle",
+          fill: "#1d2e3d", "font-size": k.maj.length > 2 ? "14" : "20",
+          "font-weight": "700"
+        }, svg);
+        tMaj.style.pointerEvents = "none";
+        tMaj.textContent = k.maj;
+
+        const tMin = el("text", {
+          x: tx, y: ty + 14, "text-anchor": "middle",
+          fill: "#334155", "font-size": "12", "font-weight": "600"
+        }, svg);
+        tMin.style.pointerEvents = "none";
+        tMin.textContent = k.min;
+        if (k.sig) {
+          const tSig = el("text", {
+            x: tx, y: ty + 26, "text-anchor": "middle",
+            fill: "#1d2e3d", "font-size": "10", "font-weight": "700",
+            "letter-spacing": "-0.05em"
+          }, svg);
+          tSig.style.pointerEvents = "none";
+          tSig.textContent = k.sig;
+        }
+      });
+
+      // Disque central bleu nuit
+      el("circle", { cx: 0, cy: 0, r: 213, fill: "#1d2e3d", stroke: "#c9a653", "stroke-width": 4 }, svg);
+
+      // Accords de la tonalité sélectionnée
+      const kI   = KEYS[activeIdx];
+      const kIV  = KEYS[(activeIdx + 11) % 12];
+      const kV   = KEYS[(activeIdx + 1) % 12];
+
+      // 3 claviers MAJEURS (IV - I - V) en haut
+      drawMiniKeyboard(svg, -104, -108, kIV.maj, "IV • Subdom.", kIV.r, false, "#d1605b", "#f5e6c8", "#d1605b");
+      drawMiniKeyboard(svg,    0, -126, kI.maj,  "I • Tonique",  kI.r,  false, "#d1605b", "#f5e6c8", "#d1605b");
+      drawMiniKeyboard(svg,  104, -108, kV.maj,  "V • Domin.",   kV.r,  false, "#d1605b", "#f5e6c8", "#d1605b");
+
+      // 3 claviers MINEURS (ii - vi - iii) en dessous
+      drawMiniKeyboard(svg, -104, -16, kIV.min, "ii",  (kIV.r + 9) % 12, true, "#6ba37d", "#e3ece4", "#6ba37d");
+      drawMiniKeyboard(svg,    0, -34, kI.min,  "vi",  (kI.r + 9) % 12,  true, "#6ba37d", "#e3ece4", "#6ba37d");
+      drawMiniKeyboard(svg,  104, -16, kV.min,  "iii", (kV.r + 9) % 12,  true, "#6ba37d", "#e3ece4", "#6ba37d");
+
+      // Rose des vents dorée discrète au centre bas
+      el("circle", { cx: 0, cy: 52, r: 22, fill: "none", stroke: "#c9a653", "stroke-width": 1.5, opacity: 0.7 }, svg);
+      el("polygon", { points: "0,26 6,52 0,78 -6,52", fill: "#c9a653", opacity: 0.7 }, svg);
+      el("polygon", { points: "-26,52 0,46 26,52 0,58", fill: "#c9a653", opacity: 0.7 }, svg);
+      el("circle", { cx: 0, cy: 52, r: 5, fill: "#1d2e3d", stroke: "#c9a653", "stroke-width": 2 }, svg);
+
+      // Encadrés Cadence majeure / mineure en bas du disque
+      el("rect", { x: -162, y: 92, width: 146, height: 48, rx: 6, fill: "none", stroke: "#d1605b", "stroke-width": 2 }, svg);
+      const cm1 = el("text", { x: -89, y: 112, "text-anchor": "middle", fill: "#f5e6c8", "font-size": "11", "font-weight": "700", "font-family": "system-ui, sans-serif" }, svg);
+      cm1.textContent = "CADENCE MAJEURE";
+      const cm2 = el("text", { x: -89, y: 129, "text-anchor": "middle", fill: "#cbd5e1", "font-size": "11", "font-family": "system-ui, sans-serif" }, svg);
+      cm2.textContent = `${kI.maj} – ${kIV.maj} – ${kV.maj}`;
+
+      el("rect", { x: 16, y: 92, width: 146, height: 48, rx: 6, fill: "none", stroke: "#6ba37d", "stroke-width": 2 }, svg);
+      const cn1 = el("text", { x: 89, y: 112, "text-anchor": "middle", fill: "#f5e6c8", "font-size": "11", "font-weight": "700", "font-family": "system-ui, sans-serif" }, svg);
+      cn1.textContent = "CADENCE MINEURE";
+      const cn2 = el("text", { x: 89, y: 129, "text-anchor": "middle", fill: "#cbd5e1", "font-size": "11", "font-family": "system-ui, sans-serif" }, svg);
+      cn2.textContent = `${kIV.min} – ${kV.min} – ${kI.min}`;
+
+      // Signature bas
+      const sig = el("text", { x: 0, y: 168, "text-anchor": "middle", fill: "#f5d076", "font-size": "13", "font-weight": "700", "letter-spacing": "0.08em" }, svg);
+      sig.textContent = "LE CERCLE DES QUINTES";
+      const sub = el("text", { x: 0, y: 184, "text-anchor": "middle", fill: "#cbd5e1", "font-size": "10", "font-family": "system-ui, sans-serif" }, svg);
+      sub.textContent = "Pour claviers & piano • TabStudio";
+    }
+
+    render();
+  </script>
+</body>
+</html>
