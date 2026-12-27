@@ -301,8 +301,29 @@ function applyFilters() {
 async function loadTabs() {
   const container = document.getElementById("tabs-container");
   try {
-    const res = await fetch("./src/data/sample_tabs.json");
-    allTabs = await res.json();
+      const res = await fetch("./src/data/sample_tabs.json");
+  const baseTabs = await res.json();
+  let customTabs = [];
+  try {
+    const customRes = await fetch("/api/custom-scales");
+    if (customRes.ok) {
+      const customData = await customRes.json();
+      customTabs = (customData.scales || []).map(s => ({
+        id: s.id,
+        title: s.name,
+        name: s.name,
+        category: s.category || "Gammes Perso",
+        tuning: s.tuning || "E A D G B E",
+        notes: s.notes || "",
+        tab: s.tab_ascii || "",
+        gp_file: s.gp_file || "",
+        isCustom: true
+      }));
+    }
+  } catch (err) {
+    console.warn("Impossible de charger /api/custom-scales :", err);
+  }
+  allTabs = [...baseTabs, ...customTabs];
     populateItemSelect(allTabs);
     renderTabs(allTabs);
   } catch (err) {
