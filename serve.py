@@ -112,6 +112,8 @@ class TabStudioHandler(SimpleHTTPRequestHandler):
         if path == "/tabs/index.json":
             return self.send_json(200, update_index())
 
+        if path == "/api/custom-scales":
+            return self.send_json(200, {"scales": load_custom_scales()})
         if path == "/api/me":
             username = self.get_current_user()
             if not username:
@@ -232,7 +234,74 @@ class TabStudioHandler(SimpleHTTPRequestHandler):
             save_users(users)
             return self.send_json(200, {"ok": True, "file": filename})
 
+        if path == "/api/custom-scales":
+            username = self.get_current_user()
+            if not username:
+                return self.send_json(401, {"error": "Connecte-toi pour ajouter une gamme."})
+            ctype, _ = cgi.parse_header(self.headers.get("Content-Type", ""))
+            if ctype != "multipart/form-data":
+                return self.send_json(400, {"error": "Format multipart/form-data attendu."})
+            form = cgi.FieldStorage(
+                fp=self.rfile,
+                headers=self.headers,
+                environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": self.headers["Content-Type"]},
+            )
+            name = (form.getvalue("name") or "").strip()
+            if not name:
+                return self.send_json(400, {"error": "Le nom de la gamme est obligatoire."})
+            category = (form.getvalue("category") or "Gammes Perso").strip()
+            root = (form.getvalue("root") or "C").strip()
+            tuning = (form.getvalue("tuning") or "E A D G B E").strip()
+            notes = (form.getvalue("notes") or "").strip()
+            tab_ascii = (form.getvalue("tab_ascii") or "").strip()
+
+            gp_filename = ""
+            if "file" in form and getattr(form["file"], "filename", ""):
+                fileitem = form["file"]
+                filename = os.path.basename(fileitem.filename)
+                if not filename.lower().endswith(EXTS):
+                    return self.send_json(400, {"error": "Extension non supportée (.gp, .gp3-.gp5, .gpx, .xml)."})
+                dest = os.path.join(TABS_DIR, filename)
+                with open(dest, "wb") as out:
+                    out.write(fileitem.file.read())
+                update_index()
+                gp_filename = filename
+
+            import time
+            entry = {
+                "id": f"custom-{int(time.time())}",
+                "name": name,
+                "category": category,
+                "root": root,
+                "tuning": tuning,
+                "notes": notes,
+                "tab_ascii": tab_ascii,
+                "gp_file": gp_filename,
+                "author": username,
+            }
+            scales = load_custom_scales()
+            scales.append(entry)
+            save_custom_scales(scales)
+            return self.send_json(200, {"ok": True, "scale": entry})
+
         self.send_json(404, {"error": "Route introuvable"})
+
+
+CUSTOM_SCALES_FILE = os.path.join("data", "custom_scales.json")
+
+def load_custom_scales():
+    if not os.path.exists(CUSTOM_SCALES_FILE):
+        return []
+    with open(CUSTOM_SCALES_FILE, "r", encoding="utf-8") as f:
+        try:
+            return json.load(f)
+        except Exception:
+            return []
+
+def save_custom_scales(items):
+    os.makedirs(os.path.dirname(CUSTOM_SCALES_FILE), exist_ok=True)
+    with open(CUSTOM_SCALES_FILE, "w", encoding="utf-8") as f:
+        json.dump(items, f, ensure_ascii=False, indent=2)
 
 if __name__ == "__main__":
     files = update_index()
