@@ -12,25 +12,25 @@
 
 </head>
 <body>
-  <div class="topbar">
+  <header class="topbar">
     <div>
-      <h1 style="margin:0;">TabStudio</h1>
+      <h1>TabStudio</h1>
       <p class="subtitle">Gammes, accords, progressions et métronome intégré.</p>
     </div>
-    <nav style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-      <a href="index.html" class="nav-link" style="background:#2563eb; color:#fff;"><i class="bi bi-music-note-list"></i> Gammes</a>
-      <a href="progressions.html" class="nav-link" style="background:#e5e7eb; color:#1f2937;"><i class="bi bi-grid-3x3-gap"></i> Progressions</a>
-      <a href="player.html" class="nav-link" style="background:#e5e7eb; color:#1f2937;"><i class="bi bi-file-earmark-music"></i> Lecteur alphaTab</a>
-</nav>
-  <div id="account-zone" style="margin-left:auto; display:flex; align-items:center;">
-  <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="background:transparent !important; border:none !important; padding:0 !important; margin-right:14px !important; color:#0f172a !important; font-size:1.35rem !important; line-height:1 !important; display:none !important; align-items:center !important; text-decoration:none !important;"><i class="bi bi-folder2-open"></i></a>
-  <a href="profile.html" id="nav-account-link" >
-    <i id="nav-account-icon" class="bi bi-box-arrow-in-right"></i>
-    <span id="nav-account-text">Se connecter</span>
-  </a>
-  <button type="button" id="nav-logout-btn" title="Déconnexion" style="display:none; background:transparent !important; border:none !important; padding:0 !important; margin:0 !important; color:#dc2626 !important; font-size:1.35rem !important; line-height:1 !important; cursor:pointer !important; align-items:center !important; justify-content:center !important;"><i class="bi bi-box-arrow-right"></i></button>
-  
-  </div>
+    <nav class="nav">
+      <a href="index.html" class="nav-link active"><i class="bi bi-music-note-list"></i> Gammes</a>
+      <a href="progressions.html" class="nav-link"><i class="bi bi-grid-3x3-gap"></i> Progressions</a>
+      <a href="player.html" class="nav-link"><i class="bi bi-file-earmark-music"></i> Lecteur alphaTab</a>
+    </nav>
+    <div id="account-zone" style="margin-left:auto; display:flex; align-items:center;">
+      <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="background:transparent !important; border:none !important; padding:0 !important; margin-right:14px !important; color:#0f172a !important; font-size:1.35rem !important; line-height:1 !important; display:none !important; align-items:center !important; text-decoration:none !important;"><i class="bi bi-folder2-open"></i></a>
+      <a href="profile.html" id="nav-account-link">
+        <i id="nav-account-icon" class="bi bi-box-arrow-in-right"></i>
+        <span id="nav-account-text">Se connecter</span>
+      </a>
+      <button type="button" id="nav-logout-btn" title="Déconnexion" style="display:none; background:transparent !important; border:none !important; padding:0 !important; margin:0 !important; color:#dc2626 !important; font-size:1.35rem !important; line-height:1 !important; cursor:pointer !important; align-items:center !important; justify-content:center !important;"><i class="bi bi-box-arrow-right"></i></button>
+    </div>
+  </header>
 
   <div class="controls">
     <input id="search" type="text" placeholder="Rechercher une gamme ou une note (ex: Do, Pentatonique, Dm7)..." />
