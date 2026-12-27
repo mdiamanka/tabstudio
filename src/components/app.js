@@ -246,16 +246,21 @@ function renderTabs(list) {
             <strong>Tempo :</strong> ${tab.tempo} BPM
           </p>
           <div class="metro-bar">
-            <button id="metro-btn-${tab.id}" class="metro-btn" onclick="event.stopPropagation(); toggleMetronome('${tab.id}', ${tab.tempo})">
+            ${!tab.isCustom ? `<button id="metro-btn-${tab.id}" class="metro-btn" onclick="event.stopPropagation(); toggleMetronome('${tab.id}', ${tab.tempo})">
               <i class="bi bi-play-fill"></i> Métronome (${tab.tempo} BPM)
-            </button>
+            </button>` : ""}
             <span id="metro-dot-${tab.id}" class="metro-dot" title="Indicateur de temps"></span>
           </div>
-          <p class="notes"><strong>Notes :</strong> ${tab.notes.join(" – ")}</p>
+          ${(tab.notes && tab.notes.length) ? `<p class="notes"><strong>Notes :</strong> ${tab.notes.join(" – ")}</p>` : ""}
           ${posButtons}
           <div class="tab-wrapper">
-            <button class="copy-btn" onclick="event.stopPropagation(); copyTab('${tab.id}', this)"><i class="bi bi-clipboard"></i> Copier</button>
-            <pre id="pre-${tab.id}">${currentTab}</pre>
+            ${(!tab.isCustom && currentTab && currentTab.trim()) ? `<button class="copy-btn" onclick="event.stopPropagation(); copyTab('${tab.id}', this)"><i class="bi bi-clipboard"></i> Copier</button>
+            <pre id="pre-${tab.id}">${currentTab}</pre>` : ""}
+        ${tab.gp_file ? `<div style="margin-top:0.75rem;">
+          <a href="player.html?file=${encodeURIComponent(tab.gp_file)}" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.5rem 0.9rem; background:#2563eb; color:#fff; border-radius:6px; text-decoration:none; font-weight:600; font-size:0.9rem;">
+            ▶ Jouer dans alphaTab
+          </a>
+        </div>` : ""}
           </div>
         </div>
       </article>
@@ -312,9 +317,11 @@ async function loadTabs() {
         id: s.id,
         title: s.name,
         name: s.name,
-        category: s.category || "Gammes Perso",
+        category: "Mes gammes téléchargées",
+        instrument: s.instrument || "Guitar",
+        tempo: s.tempo || s.bpm || 80,
         tuning: s.tuning || "E A D G B E",
-        notes: s.notes || "",
+        notes: Array.isArray(s.notes) ? s.notes : (typeof s.notes === "string" && s.notes.trim() ? s.notes.split(/[-–—,;\s]+/).filter(Boolean) : []),
         tab: s.tab_ascii || "",
         gp_file: s.gp_file || "",
         isCustom: true
@@ -327,7 +334,7 @@ async function loadTabs() {
     populateItemSelect(allTabs);
     renderTabs(allTabs);
   } catch (err) {
-    container.innerHTML = "<p>Erreur lors du chargement de sample_tabs.json.</p>";
+    console.error("Erreur loadTabs:", err); container.innerHTML = "<p>Erreur: " + err.message + "</p>";
   }
 }
 
@@ -388,3 +395,4 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
