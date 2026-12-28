@@ -114,6 +114,16 @@ class TabStudioHandler(SimpleHTTPRequestHandler):
 
         if path == "/api/custom-scales":
             return self.send_json(200, {"scales": load_custom_scales()})
+        if path == "/api/midi":
+            midi_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "midi")
+            os.makedirs(midi_dir, exist_ok=True)
+            files = sorted([f for f in os.listdir(midi_dir) if f.lower().endswith((".mid", ".midi"))])
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"files": files}).encode("utf-8"))
+            return
+
         if path == "/api/me":
             username = self.get_current_user()
             if not username:
@@ -256,6 +266,88 @@ class TabStudioHandler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"favorites": favs})
 
         # Upload d'un fichier .gp / .xml (réservé aux connectés)
+        if path == "/api/midi/upload":
+            midi_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "midi")
+            os.makedirs(midi_dir, exist_ok=True)
+            form = cgi.FieldStorage(
+                fp=self.rfile,
+                headers=self.headers,
+                environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": self.headers.get("Content-Type", "")},
+            )
+            if "file" not in form:
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Aucun fichier"}).encode("utf-8"))
+                return
+            item = form["file"]
+            fname = os.path.basename(item.filename or "").strip()
+            if not fname.lower().endswith((".mid", ".midi")):
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Format .mid ou .midi requis"}).encode("utf-8"))
+                return
+            dest = os.path.join(midi_dir, fname)
+            with open(dest, "wb") as out:
+                out.write(item.file.read())
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"ok": True, "filename": fname, "url": f"/midi/{fname}"}).encode("utf-8"))
+            return
+
+
+
+        if path == "/api/midi/delete":
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+            fname = os.path.basename(body.get("filename", "")).strip()
+            midi_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "midi")
+            target = os.path.join(midi_dir, fname)
+            if fname and os.path.isfile(target):
+                os.remove(target)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": True}).encode("utf-8"))
+            else:
+                self.send_response(404)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": f"Introuvable: {fname}"}).encode("utf-8"))
+            return
+
+        if path == "/api/upload/delete":
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+            fname = os.path.basename(body.get("filename", "")).strip()
+            tabs_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tabs")
+            target = os.path.join(tabs_dir, fname)
+            if fname and os.path.isfile(target):
+                os.remove(target)
+                idx_path = os.path.join(tabs_dir, "index.json")
+                if os.path.isfile(idx_path):
+                    try:
+                        with open(idx_path, "r", encoding="utf-8") as jf:
+                            idx_data = json.load(jf)
+                        if isinstance(idx_data, list):
+                            idx_data = [x for x in idx_data if x != fname and (not isinstance(x, dict) or x.get("file") != fname)]
+                            with open(idx_path, "w", encoding="utf-8") as jf:
+                                json.dump(idx_data, jf, ensure_ascii=False, indent=2)
+                    except Exception:
+                        pass
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": True}).encode("utf-8"))
+            else:
+                self.send_response(404)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": f"Introuvable: {fname}"}).encode("utf-8"))
+            return
+
         if path == "/api/upload":
             username = self.get_current_user()
             if not username:

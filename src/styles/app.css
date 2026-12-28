@@ -824,3 +824,27 @@ body {
   font-size: 0.8rem;
   color: #334155;
 }
+
+
+/* === Layout global optimisé 960px === */
+main,
+.container,
+.app-container,
+.page-container,
+.player-wrapper,
+.content,
+.piano-wrapper-960 {
+  max-width: 960px !important;
+  width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+
+/* Bandeau de navigation pleine largeur, contenu centré 960px */
+header, nav {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+

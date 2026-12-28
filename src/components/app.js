@@ -480,3 +480,108 @@ window.saveTabInline = async function (tabId) {
     alert("Erreur lors de la sauvegarde dans sample_tabs.json");
   }
 };
+
+
+// Ajoute automatiquement le shape CAGED sous les boutons de position
+(function () {
+  const CAGED_ORDER_MAJOR = ["G shape", "E shape", "D shape", "C shape", "A shape"];
+  const CAGED_ORDER_MINOR = ["Em shape", "Dm shape", "Cm shape", "Am shape", "Gm shape"];
+
+  function updateCagedBadges() {
+    document.querySelectorAll("article").forEach(card => {
+      const titleEl = card.querySelector("h2, h3, .tab-title");
+      const title = titleEl ? titleEl.textContent.toLowerCase() : "";
+      const isMinor = title.includes("mineur") || title.includes("minor");
+      const shapes = isMinor ? CAGED_ORDER_MINOR : CAGED_ORDER_MAJOR;
+
+      const posBtns = card.querySelectorAll(".pos-btn");
+      if (!posBtns.length) return;
+
+      posBtns.forEach((btn, idx) => {
+        if (btn.querySelector(".caged-sub")) return;
+        const shape = shapes[idx % 5];
+        const label = document.createElement("span");
+        label.className = "caged-sub";
+        label.textContent = shape;
+        label.style.cssText = "display:block; font-size:0.7rem; font-weight:500; opacity:0.85; margin-top:2px;";
+        btn.appendChild(label);
+      });
+    });
+  }
+
+  // Observe le DOM pour mettre à jour dès que renderTabs() affiche les cartes
+  const observer = new MutationObserver(() => updateCagedBadges());
+  observer.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", updateCagedBadges);
+  setTimeout(updateCagedBadges, 300);
+})();
+
+
+// Coloration automatique de la note fondamentale (root) dans les tablatures <pre>
+(function () {
+  const NOTE_INDEX = {
+    "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3,
+    "E": 4, "F": 5, "F#": 6, "Gb": 6, "G": 7, "G#": 8,
+    "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11
+  };
+  // Accordage standard EADGBE (du Mi aigu 'e' au Mi grave 'E')
+  const STRING_BASE = { "e": 4, "B": 11, "G": 7, "D": 2, "A": 9, "E": 4 };
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function highlightRoots() {
+    document.querySelectorAll("article").forEach(card => {
+      const pre = card.querySelector('pre[id^="pre-"]');
+      if (!pre || pre.style.display === "none") return;
+
+      // Récupère la root depuis "Notes : A - C - ..." ou depuis le titre "(A)"
+      const notesEl = card.querySelector(".notes");
+      let rootName = null;
+      if (notesEl) {
+        const m = notesEl.textContent.match(/:\s*([A-G][#b]?)/);
+        if (m) rootName = m[1];
+      }
+      if (!rootName) {
+        const titleEl = card.querySelector("h2, h3, .tab-title");
+        const m = titleEl ? titleEl.textContent.match(/\(([A-G][#b]?)\)/) : null;
+        if (m) rootName = m[1];
+      }
+      if (!rootName || NOTE_INDEX[rootName] === undefined) return;
+
+      const rootIdx = NOTE_INDEX[rootName];
+      const rawText = pre.textContent;
+      if (pre.dataset.rootHighlighted === rootName && pre.dataset.rawLen === String(rawText.length)) {
+        return;
+      }
+
+      const htmlLines = rawText.split("\n").map(line => {
+        const m = line.match(/^([eBGDAE])\|(.*)$/);
+        if (!m) return escapeHtml(line);
+        const stringName = m[1];
+        const rest = m[2];
+        const base = STRING_BASE[stringName];
+        if (base === undefined) return escapeHtml(line);
+
+        const coloredRest = rest.replace(/\d{1,2}/g, fretStr => {
+          const fret = parseInt(fretStr, 10);
+          if ((base + fret) % 12 === rootIdx) {
+            return `<span class="root-note" style="color:#f59e0b; font-weight:800;">${fretStr}</span>`;
+          }
+          return fretStr;
+        });
+        return `${stringName}|${coloredRest}`;
+      });
+
+      pre.innerHTML = htmlLines.join("\n");
+      pre.dataset.rootHighlighted = rootName;
+      pre.dataset.rawLen = String(rawText.length);
+    });
+  }
+
+  const observer = new MutationObserver(() => highlightRoots());
+  observer.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", highlightRoots);
+  setTimeout(highlightRoots, 350);
+})();

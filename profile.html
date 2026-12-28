@@ -104,28 +104,318 @@
   }
 </style>
   <link rel="stylesheet" href="./src/styles/app.css" />
+  <style id="layout-960">
+/* === Layout global optimisé 960px === */
+main,
+.container,
+.app-container,
+.page-container,
+.player-wrapper,
+.content,
+.piano-wrapper-960 {
+  max-width: 960px !important;
+  width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+
+/* Bandeau de navigation pleine largeur, contenu centré 960px */
+header, nav {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+</style>
+
+  <style id="global-footer-css">
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .tabstudio-footer {
+      margin-top: auto;
+      width: 100%;
+      border-top: 1px solid #1e293b;
+      background: #0b1120;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      padding: 0.75rem 1rem;
+      box-sizing: border-box;
+    }
+    .tabstudio-footer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+    }
+    .tabstudio-footer a {
+      color: #94a3b8;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .tabstudio-footer a:hover {
+      color: #e2e8f0;
+    }
+    .tabstudio-footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+    @media (max-width: 768px) {
+      .tabstudio-footer-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+
+  <style id="floating-footer-css">
+    body {
+      padding-bottom: 56px !important;
+    }
+    .tabstudio-footer {
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      margin: 0 !important;
+      z-index: 999 !important;
+      border-top: 1px solid #1e293b !important;
+      background: rgba(11, 17, 32, 0.92) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+      color: #94a3b8 !important;
+      font-size: 0.8rem !important;
+      padding: 0.6rem 1rem !important;
+      box-sizing: border-box !important;
+    }
+    .tabstudio-footer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem 1rem;
+    }
+    .tabstudio-footer a {
+      color: #94a3b8;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .tabstudio-footer a:hover {
+      color: #e2e8f0;
+    }
+    .tabstudio-footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: 72px !important;
+      }
+      .tabstudio-footer-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.25rem;
+      }
+    }
+  </style>
+
+  
+
+  <style id="global-layout-960-css">
+    /* Typographie propre et uniforme sur tout TabStudio */
+    :root {
+      --tab-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --tab-max-w: 960px;
+    }
+    html, body {
+      font-family: var(--tab-font) !important;
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding-bottom: 64px !important;
+      box-sizing: border-box;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    h1, h2, h3, h4 {
+      font-family: var(--tab-font) !important;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      margin-top: 0;
+    }
+    h1 { font-size: 1.35rem; font-weight: 700; }
+    h2 { font-size: 1.15rem; font-weight: 600; }
+    h3 { font-size: 1rem; font-weight: 600; }
+    button, input, select, textarea {
+      font-family: var(--tab-font) !important;
+    }
+
+    /* Gabarit centré à 960px sur toutes les pages */
+    main,
+    .container,
+    .page-container,
+    .app-container,
+    #app,
+    header.topbar > nav,
+    .tabstudio-footer-inner {
+      max-width: var(--tab-max-w) !important;
+      width: 100% !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+    main,
+    .container,
+    .page-container,
+    .app-container {
+      padding-left: 1rem !important;
+      padding-right: 1rem !important;
+    }
+
+    /* Harmonisation des lecteurs larges (player.html & piano.html) */
+    #alphaTab,
+    .at-wrap,
+    canvas {
+      max-width: var(--tab-max-w) !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+
+    /* Adaptation fluide mobile / petits écrans */
+    @media (max-width: 768px) {
+      html, body {
+        font-size: 13px;
+        padding-bottom: 76px !important;
+      }
+      h1 { font-size: 1.2rem; }
+      h2 { font-size: 1.05rem; }
+      main,
+      .container,
+      .page-container,
+      .app-container {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+      }
+    }
+  </style>
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  <style id="topbar-clean-final-css">
+    header.topbar {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #0f172a !important;
+      border-bottom: 1px solid #1e293b !important;
+      box-sizing: border-box !important;
+    }
+    header.topbar > nav.topbar-nav {
+      width: 100% !important;
+      max-width: 960px !important;
+      margin: 0 auto !important;
+      padding: 0.55rem 1rem !important;
+      min-height: 48px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 0.9rem !important;
+      background: transparent !important;
+      box-sizing: border-box !important;
+    }
+    header.topbar > nav.topbar-nav > a {
+      color: #cbd5e1 !important;
+      text-decoration: none !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      font-size: 1rem !important;
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    header.topbar > nav.topbar-nav > a.brand {
+      color: #ffffff !important;
+      font-size: 1.05rem !important;
+      margin-right: 0.4rem !important;
+    }
+    header.topbar > nav.topbar-nav > a:hover {
+      color: #ffffff !important;
+    }
+    header.topbar > nav.topbar-nav > a i {
+      font-size: 1.15rem !important;
+      line-height: 1 !important;
+    }
+    /* Bouton Se connecter verrouillé à droite DU BLOC 960px */
+    header.topbar #account-bar {
+      position: static !important;
+      margin: 0 0 0 auto !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      flex-shrink: 0 !important;
+    }
+    header.topbar #account-bar a,
+    header.topbar #account-bar button {
+      position: static !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 32px !important;
+      height: 32px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 6px !important;
+      color: #cbd5e1 !important;
+      text-decoration: none !important;
+      cursor: pointer !important;
+    }
+    header.topbar #account-bar a:hover,
+    header.topbar #account-bar button:hover {
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
+    header.topbar #account-bar i {
+      font-size: 1.25rem !important;
+      line-height: 1 !important;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <h1><a href="index.html" class="brand-link">TabStudio</a></h1>
-      <p class="subtitle">Connexion, inscription et gestion de ton profil.</p>
-    </div>
-    <nav class="nav">
-      <a href="index.html" class="nav-link"><i class="bi bi-music-note-list"></i> Gammes</a>
-      <a href="progressions.html" class="nav-link"><i class="bi bi-grid-3x3-gap"></i> Progressions</a>
-      <a href="player.html" class="nav-link"><i class="bi bi-file-earmark-music"></i> Lecteur alphaTab</a>
-      <button id="theme-toggle" title="Changer de thème"><i class="bi bi-circle-half"></i></button>
-</nav>
-    <div id="account-zone" style="margin-left:auto; display:flex; align-items:center;">
-      <a href="uploads.html" id="nav-uploads-link" title="Mes partitions uploadées" style="background:transparent !important; border:none !important; padding:0 !important; margin-right:14px !important; font-size:1.35rem !important; line-height:1 !important; display:none !important; align-items:center !important; text-decoration:none !important;"><i class="bi bi-folder2-open"></i></a>
-      <a href="profile.html" id="nav-account-link">
-        <i id="nav-account-icon" class="bi bi-box-arrow-in-right"></i>
-        <span id="nav-account-text">Se connecter</span>
-      </a>
-      <button type="button" id="nav-logout-btn" title="Déconnexion" style="display:none; background:transparent !important; border:none !important; padding:0 !important; margin:0 !important; color:#dc2626 !important; font-size:1.35rem !important; line-height:1 !important; cursor:pointer !important; align-items:center !important; justify-content:center !important;"><i class="bi bi-box-arrow-right"></i></button>
-    </div>
-  </header>
+  <nav class="topbar-nav">
+    <a href="index.html" class="brand" title="Accueil TabStudio"><strong>TabStudio</strong></a>
+    <a href="index.html" title="Gammes" aria-label="Gammes"><i class="bi bi-music-note-list"></i></a>
+    <a href="progressions.html" title="Progressions" aria-label="Progressions"><i class="bi bi-grid-3x3-gap"></i></a>
+    <a href="player.html" title="Lecteur alphaTab" aria-label="Lecteur alphaTab"><i class="bi bi-file-earmark-music"></i></a>
+    <a href="circle.html" title="Cercle des quintes" aria-label="Cercle des quintes"><i class="bi bi-circle"></i></a>
+    <a href="piano.html" title="Piano MIDI" aria-label="Piano MIDI"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v10M11 4v10M15 4v10M19 4v10M7 14v6M12 14v6M17 14v6"/><rect x="5.5" y="4" width="3" height="8" fill="currentColor" stroke="none"/><rect x="9.5" y="4" width="3" height="8" fill="currentColor" stroke="none"/><rect x="13.5" y="4" width="3" height="8" fill="currentColor" stroke="none"/><rect x="17.5" y="4" width="2.5" height="8" fill="currentColor" stroke="none"/></svg></a>
+    <div id="account-bar"><a href="/profile.html" title="Se connecter" aria-label="Se connecter"><i class="bi bi-box-arrow-in-right"></i></a></div>
+  </nav>
+</header>
 
   <main>
     <!-- Formulaire Connexion / Inscription -->
@@ -166,15 +456,94 @@
       <p style="color:var(--muted); font-size:0.9rem; margin-top:0;">Le fichier sera ajouté directement dans ta bibliothèque <code>tabs/</code> et visible dans le lecteur.</p>
       <input id="upload-file" type="file" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml" />
       <button class="btn" id="btn-upload">Envoyer dans la bibliothèque</button>
+      <div style="margin-top:1.25rem;"><h2><i class="bi bi-folder2-open"></i> Mes uploads</h2>
+      <ul id="uploads-list"></ul>
+      </div>
+
       <div id="upload-msg" class="msg"></div>
     </section>
 
     <section id="lists-card" class="card hidden">
-      <h2><i class="bi bi-folder2-open"></i> Mes uploads</h2>
-      <ul id="uploads-list"></ul>
-      <h2 style="margin-top:20px;"><i class="bi bi-star-fill" style="color:#facc15;"></i> Mes favoris</h2>
+      
+    <section id="midi-upload-card" class="card" style="margin-top:1.5rem; padding:1.25rem; border:1px solid #cbd5e1; border-radius:10px; background:#fff;">
+      <h2 style="margin-top:0; font-size:1.15rem;"><i class="bi bi-file-earmark-music"></i> Uploader un fichier MIDI (.mid / .midi)</h2>
+      <p style="font-size:0.9rem; color:#475569; margin:0.25rem 0 0.75rem;">Le fichier sera ajouté directement dans ta bibliothèque <code>midi/</code> et jouable dans Piano MIDI (Neothesia).</p>
+      <form id="midi-upload-form" style="display:flex; flex-direction:column; gap:0.75rem; align-items:flex-start;">
+        <input type="file" id="profile-midi-file" accept=".mid,.midi" required />
+        <button type="submit" style="padding:0.45rem 1rem; border-radius:6px; border:none; background:#0f172a; color:#fff; cursor:pointer;">Envoyer vers Neothesia</button>
+      </form>
+      <div id="midi-upload-status" style="margin-top:0.5rem; font-size:0.88rem;"></div>
+      <h3 style="margin:1.25rem 0 0.5rem; font-size:1rem;">Mes fichiers MIDI</h3>
+      <ul id="profile-midi-list" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:0.35rem;"></ul>
+    </section>
+
+    <script>
+      (function () {
+        const form = document.getElementById("midi-upload-form");
+        const input = document.getElementById("profile-midi-file");
+        const status = document.getElementById("midi-upload-status");
+        const list = document.getElementById("profile-midi-list");
+
+        async function loadProfileMidi() {
+          if (!list) return;
+          try {
+            const res = await fetch("/api/midi", { credentials: "same-origin" });
+            if (!res.ok) return;
+            const data = await res.json();
+            list.innerHTML = "";
+            for (const f of (data.files || [])) {
+              const li = document.createElement("li");
+              li.innerHTML = `<a href="piano.html?file=${encodeURIComponent(f)}" style="color:#0284c7; text-decoration:none;"><i class="bi bi-play-circle"></i> ${f}</a>`;
+              list.appendChild(li);
+            }
+            if (!(data.files || []).length) {
+              list.innerHTML = '<li style="color:#64748b; font-size:0.88rem;">Aucun fichier MIDI uploadé.</li>';
+            }
+          } catch (e) {}
+        }
+
+        if (form) {
+          form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const fd = new FormData();
+            fd.append("file", file);
+            status.textContent = "Envoi en cours...";
+            try {
+              const res = await fetch("/api/midi/upload", {
+                method: "POST",
+                body: fd,
+                credentials: "same-origin",
+                headers: { "Authorization": "Bearer " + (localStorage.getItem("tabstudio_token") || "") }
+              });
+              const text = await res.text();
+              let data = {};
+              try { data = JSON.parse(text); } catch (e) { data = { error: "Réponse serveur invalide (" + res.status + ")" }; }
+              if (res.ok) {
+                status.style.color = "#15803d";
+                status.innerHTML = `Ajouté ! <a href="piano.html?file=${encodeURIComponent(data.filename)}" style="color:#0284c7;">Ouvrir dans Piano MIDI</a>`;
+                input.value = "";
+                loadProfileMidi();
+              } else {
+                status.style.color = "#b91c1c";
+                status.textContent = data.error || "Erreur lors de l'envoi.";
+              }
+            } catch (err) {
+              status.style.color = "#b91c1c";
+              status.textContent = "Erreur réseau.";
+            }
+          });
+        }
+
+        loadProfileMidi();
+      })();
+    </script>
+
+    <h2 style="margin-top:20px;"><i class="bi bi-star-fill" style="color:#facc15;"></i> Mes favoris</h2>
       <ul id="favs-list"></ul>
     </section>
+
   </main>
 
   <script>
@@ -182,7 +551,7 @@
     const THEME_KEY = "tabstudio_theme";
 
     if (localStorage.getItem(THEME_KEY) === "light") document.body.classList.add("light");
-    document.getElementById("theme-toggle").addEventListener("click", () => {
+    const themeBtn = document.getElementById("theme-toggle"); if (themeBtn) themeBtn.addEventListener("click", () => {
       document.body.classList.toggle("light");
       localStorage.setItem(THEME_KEY, document.body.classList.contains("light") ? "light" : "dark");
     });
@@ -456,6 +825,144 @@ document.addEventListener("DOMContentLoaded", async () => {
     link.classList.remove("is-logged-in");
   }
 });
+</script>
+  <script src="src/components/account-bar.js" defer></script>
+
+    <script>
+      (function () {
+        async function deleteServerFile(endpoint, filename, rowEl) {
+          if (!confirm(`Supprimer "${filename}" ?`)) return;
+          try {
+            const res = await fetch(endpoint, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + (localStorage.getItem("tabstudio_token") || "")
+              },
+              credentials: "same-origin",
+              body: JSON.stringify({ filename })
+            });
+            if (res.ok && rowEl) {
+              rowEl.remove();
+            } else {
+              const d = await res.json().catch(() => ({}));
+              alert(d.error || "Erreur lors de la suppression");
+            }
+          } catch (e) {
+            alert("Erreur réseau lors de la suppression");
+          }
+        }
+
+        function attachTrashButtons(listEl, endpoint, extractName) {
+          if (!listEl) return;
+          listEl.querySelectorAll("li").forEach((li) => {
+            if (li.querySelector(".btn-delete-item")) return;
+            const fname = extractName(li);
+            if (!fname || fname.includes("Aucun fichier")) return;
+            li.style.display = "flex";
+            li.style.alignItems = "center";
+            li.style.justifyContent = "flex-start";
+            li.style.gap = "0.5rem";
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-delete-item";
+            btn.title = "Supprimer " + fname;
+            btn.innerHTML = '<i class="bi bi-x-lg" style="color:#94a3b8; font-size:0.85rem;"></i>';
+            btn.style.cssText = "background:none; border:none; cursor:pointer; padding:0.2rem 0.4rem; font-size:0.95rem; margin-left:0.25rem;";
+            btn.addEventListener("click", () => deleteServerFile(endpoint, fname, li));
+            li.appendChild(btn);
+          });
+        }
+
+        function scanAllLists() {
+          const midiList = document.getElementById("profile-midi-list");
+          attachTrashButtons(midiList, "/api/midi/delete", (li) => (li.textContent || "").trim());
+
+          // Trouve la liste <ul> juste après le titre "Mes uploads"
+          document.querySelectorAll("h2, h3, h4").forEach((h) => {
+            if ((h.textContent || "").includes("Mes uploads")) {
+              let el = h.nextElementSibling;
+              while (el && el.tagName !== "UL" && el.tagName !== "SECTION") {
+                el = el.nextElementSibling;
+              }
+              if (el && el.tagName === "UL") {
+                attachTrashButtons(el, "/api/upload/delete", (li) => {
+                  const raw = (li.textContent || "").replace("Ouvrir", "").trim();
+                  return raw;
+                });
+              }
+            }
+          });
+        }
+
+        const obs = new MutationObserver(scanAllLists);
+        obs.observe(document.body, { childList: true, subtree: true });
+        setTimeout(scanAllLists, 400);
+        setTimeout(scanAllLists, 1200);
+      })();
+    </script>
+
+    <script>
+      (function () {
+        function upgradeIcons() {
+          // Remplace "Ouvrir" et "Jouer" dans tous les liens <a> de la page par une icône ▶ minimaliste
+          document.querySelectorAll("li a").forEach((a) => {
+            const txt = (a.textContent || "").trim();
+            if (txt === "Ouvrir" || txt === "Jouer") {
+              a.title = txt;
+              a.setAttribute("aria-label", txt);
+              a.innerHTML = '<i class="bi bi-play-fill" style="font-size:1.1rem; color:#0f172a;"></i>';
+              a.style.cssText = "text-decoration:none; display:inline-flex; align-items:center; padding:0.15rem 0.25rem; opacity:0.75;";
+            }
+          });
+
+          // Uniformise l'icône X de suppression si elle existe déjà
+          document.querySelectorAll(".btn-delete-item").forEach((btn) => {
+            if (!btn.querySelector(".bi-x-lg")) {
+              btn.innerHTML = '<i class="bi bi-x-lg" style="color:#94a3b8; font-size:0.85rem;"></i>';
+            }
+          });
+        }
+
+        const obs = new MutationObserver(upgradeIcons);
+        obs.observe(document.body, { childList: true, subtree: true });
+        setTimeout(upgradeIcons, 300);
+        setTimeout(upgradeIcons, 1000);
+      })();
+    </script>
+
+  <footer class="tabstudio-footer">
+    <div class="tabstudio-footer-inner">
+      <span><strong>TabStudio</strong> &middot; Outils Guitare &amp; MIDI</span>
+      <div class="tabstudio-footer-links">
+        <a href="index.html">Gammes</a>
+        <a href="progressions.html">Progressions</a>
+        <a href="player.html">alphaTab</a>
+        <a href="piano.html">Piano MIDI</a>
+      </div>
+    </div>
+  </footer>
+
+<script id="account-bar-fallback-js">
+(function () {
+  function showLoginIcon() {
+    const bar = document.getElementById("account-bar");
+    if (!bar) return;
+    if (bar.children.length > 0 || bar.textContent.trim().length > 0) return;
+
+    bar.innerHTML =
+      '';
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      fetch("/api/me", { credentials: "same-origin" })
+        .then((res) => { if (!res.ok) showLoginIcon(); })
+        .catch(() => showLoginIcon());
+    }, 350);
+  });
+})();
 </script>
 </body>
 </html>
