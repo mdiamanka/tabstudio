@@ -1053,5 +1053,250 @@
   });
 })();
 </script>
+
+<script id="piano-webmidi-synth-js">
+(function () {
+  let audioCtx = null;
+  const activeOsc = {};
+
+  function getCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function noteOn(midi, vel = 100) {
+    const ctx = getCtx();
+    if (activeOsc[midi]) noteOff(midi);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    const vol = Math.max(0.05, (vel / 127) * 0.22);
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 0.015);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start();
+    activeOsc[midi] = { osc, gain };
+  }
+
+  function noteOff(midi) {
+    const n = activeOsc[midi];
+    if (!n || !audioCtx) return;
+    n.gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.12);
+    n.osc.stop(audioCtx.currentTime + 0.15);
+    delete activeOsc[midi];
+  }
+
+  // Support clavier MIDI USB (Web MIDI API)
+  if (navigator.requestMIDIAccess) {
+    navigator.requestMIDIAccess().then(access => {
+      const statusEl = document.createElement('span');
+      statusEl.id = 'midi-status-badge';
+      statusEl.style.cssText = 'position:fixed;bottom:52px;right:12px;background:#0f172a;color:#f9a8d4;border:1px solid #334155;padding:4px 8px;border-radius:6px;font-size:12px;z-index:99999;';
+      const update = () => {
+        const inputs = Array.from(access.inputs.values());
+        statusEl.textContent = inputs.length ? ('MIDI: ' + inputs[0].name) : 'MIDI: prêt (branche un clavier)';
+        inputs.forEach(inp => {
+          inp.onmidimessage = (e) => {
+            const [cmd, note, vel] = e.data;
+            if ((cmd & 0xf0) === 0x90 && vel > 0) noteOn(note, vel);
+            else if ((cmd & 0xf0) === 0x80 || ((cmd & 0xf0) === 0x90 && vel === 0)) noteOff(note);
+          };
+        });
+      };
+      document.body.appendChild(statusEl);
+      update();
+      access.onstatechange = update;
+    }).catch(() => {});
+  }
+
+  // Support clavier PC (AZERTY / QWERTY simple : touches du bas)
+  const KEY_TO_MIDI = { q:60, s:62, d:64, f:65, g:67, h:69, j:71, k:72, z:61, e:63, t:66, y:68, u:70 };
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    const m = KEY_TO_MIDI[e.key.toLowerCase()];
+    if (m) noteOn(m, 100);
+  });
+  window.addEventListener('keyup', (e) => {
+    const m = KEY_TO_MIDI[e.key.toLowerCase()];
+    if (m) noteOff(m);
+  });
+})();
+</script>
+
+<script id="piano-signal-monitor-js">
+(function () {
+  const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  function midiToName(m) {
+    return NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1);
+  }
+
+  // Bandeau de signal flottant en bas à droite
+  const box = document.createElement('div');
+  box.id = 'piano-signal-box';
+  box.style.cssText = (
+    'position:fixed; bottom:54px; left:50%; transform:translateX(-50%); ' +
+    'background:#0f172a; color:#f9a8d4; border:1px solid #334155; ' +
+    'border-radius:8px; padding:6px 14px; font-family:monospace; ' +
+    'font-size:13px; z-index:99999; transition:all 0.1s; min-width:220px; text-align:center;'
+  );
+  box.textContent = 'En attente d’une touche (PC ou MIDI)...';
+  document.addEventListener('DOMContentLoaded', () => document.body.appendChild(box));
+
+  let timer = null;
+  function showSignal(source, midi, vel) {
+    box.style.background = '#db2777';
+    box.style.color = '#ffffff';
+    box.textContent = `[${source}] Note: ${midiToName(midi)} (MIDI ${midi}${vel !== undefined ? ', vel ' + vel : ''})`;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      box.style.background = '#0f172a';
+      box.style.color = '#f9a8d4';
+    }, 180);
+  }
+
+  // Signal Clavier PC (Q S D F G H J K + Z E T Y U)
+  const KEY_TO_MIDI = { q:60, s:62, d:64, f:65, g:67, h:69, j:71, k:72, z:61, e:63, t:66, y:68, u:70 };
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    const m = KEY_TO_MIDI[e.key.toLowerCase()];
+    if (m) showSignal('PC', m, 100);
+  });
+
+  // Signal Clavier MIDI USB (Web MIDI API)
+  if (navigator.requestMIDIAccess) {
+    navigator.requestMIDIAccess().then(access => {
+      const bindInputs = () => {
+        access.inputs.forEach(inp => {
+          inp.onmidimessage = (ev) => {
+            const [cmd, note, vel] = ev.data;
+            if ((cmd & 0xf0) === 0x90 && vel > 0) {
+              showSignal('MIDI', note, vel);
+            }
+          };
+        });
+      };
+      bindInputs();
+      access.onstatechange = bindInputs;
+    }).catch(() => {});
+  }
+})();
+</script>
+
+<script id="piano-key-highlight-js">
+(function () {
+  // Notes blanches de C2 (36) à C7 (96) ou plage visible du canvas
+  const IS_BLACK = { 1:1, 3:1, 6:1, 8:1, 10:1 };
+  const activeNotes = new Set();
+
+  // Crée un canvas d'overlay transparent exactement par-dessus le canvas principal du piano
+  let overlay = null;
+  let baseCanvas = null;
+
+  function ensureOverlay() {
+    if (!baseCanvas) baseCanvas = document.querySelector('canvas');
+    if (!baseCanvas) return null;
+    if (!overlay) {
+      overlay = document.createElement('canvas');
+      overlay.id = 'piano-key-overlay';
+      overlay.style.position = 'absolute';
+      overlay.style.pointerEvents = 'none';
+      overlay.style.zIndex = '50';
+      const parent = baseCanvas.parentElement;
+      if (parent && getComputedStyle(parent).position === 'static') {
+        parent.style.position = 'relative';
+      }
+      parent.appendChild(overlay);
+    }
+    const r = baseCanvas.getBoundingClientRect();
+    overlay.style.left = baseCanvas.offsetLeft + 'px';
+    overlay.style.top = baseCanvas.offsetTop + 'px';
+    overlay.style.width = r.width + 'px';
+    overlay.style.height = r.height + 'px';
+    if (overlay.width !== baseCanvas.width) overlay.width = baseCanvas.width;
+    if (overlay.height !== baseCanvas.height) overlay.height = baseCanvas.height;
+    return overlay;
+  }
+
+  // Calcule la position approximative d'une touche MIDI (5 octaves: C2=36 à C7=96, 36 touches blanches)
+  function drawHighlights() {
+    const ov = ensureOverlay();
+    if (!ov) return;
+    const ctx = ov.getContext('2d');
+    ctx.clearRect(0, 0, ov.width, ov.height);
+    if (activeNotes.size === 0) return;
+
+    const START_MIDI = 36; // C2
+    const END_MIDI = 96;   // C7
+    const whiteList = [];
+    for (let m = START_MIDI; m <= END_MIDI; m++) {
+      if (!IS_BLACK[m % 12]) whiteList.push(m);
+    }
+    const wCount = whiteList.length;
+    const keyW = ov.width / wCount;
+    // Zone basse du canvas où se trouve le clavier dessiné (~26% de la hauteur en bas)
+    const keyH = ov.height * 0.255;
+    const keyY = ov.height - keyH;
+
+    activeNotes.forEach(m => {
+      if (m < START_MIDI || m > END_MIDI) return;
+      const semitone = m % 12;
+      if (!IS_BLACK[semitone]) {
+        const idx = whiteList.indexOf(m);
+        if (idx === -1) return;
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.65)';
+        ctx.fillRect(idx * keyW + 1, keyY + 1, keyW - 2, keyH - 2);
+        ctx.strokeStyle = '#f9a8d4';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(idx * keyW + 1, keyY + 1, keyW - 2, keyH - 2);
+      } else {
+        const prevWhiteIdx = whiteList.indexOf(m - 1);
+        if (prevWhiteIdx === -1) return;
+        const bx = (prevWhiteIdx + 0.72) * keyW;
+        const bw = keyW * 0.56;
+        const bh = keyH * 0.61;
+        ctx.fillStyle = 'rgba(236, 72, 153, 0.92)';
+        ctx.fillRect(bx, keyY + 1, bw, bh - 1);
+      }
+    });
+  }
+
+  function press(m) { activeNotes.add(m); drawHighlights(); }
+  function release(m) { activeNotes.delete(m); drawHighlights(); }
+
+  // Clavier PC (Q S D F G H J K + Z E T Y U)
+  const KEY_TO_MIDI = { q:60, s:62, d:64, f:65, g:67, h:69, j:71, k:72, z:61, e:63, t:66, y:68, u:70 };
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    const m = KEY_TO_MIDI[e.key.toLowerCase()];
+    if (m !== undefined) press(m);
+  });
+  window.addEventListener('keyup', (e) => {
+    const m = KEY_TO_MIDI[e.key.toLowerCase()];
+    if (m !== undefined) release(m);
+  });
+  window.addEventListener('resize', drawHighlights);
+
+  // Clavier MIDI USB (Web MIDI API)
+  if (navigator.requestMIDIAccess) {
+    navigator.requestMIDIAccess().then(access => {
+      const bind = () => {
+        access.inputs.forEach(inp => {
+          const prev = inp.onmidimessage;
+          inp.onmidimessage = (ev) => {
+            if (prev) prev(ev);
+            const [cmd, note, vel] = ev.data;
+            if ((cmd & 0xf0) === 0x90 && vel > 0) press(note);
+            else if ((cmd & 0xf0) === 0x80 || ((cmd & 0xf0) === 0x90 && vel === 0)) release(note);
+          };
+        });
+      };
+      bind();
+      access.onstatechange = bind;
+    }).catch(() => {});
+  }
+})();
+</script>
 </body>
 </html>
