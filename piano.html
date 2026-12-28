@@ -468,6 +468,146 @@
       line-height: 1 !important;
     }
   </style>
+
+  <style id="topbar-auth-icons-css">
+    .topbar-auth-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-left: auto;
+    }
+    .topbar-auth-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 1.05rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .topbar-auth-btn:hover {
+      color: #f472b6;
+      background: rgba(244, 114, 182, 0.12);
+      border-color: rgba(244, 114, 182, 0.35);
+    }
+    .topbar-auth-btn.logout:hover {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.15);
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+    .topbar-auth-btn.hidden {
+      display: none !important;
+    }
+  </style>
+
+  <style id="tabstudio-theme-css">
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ec4899;
+      --accent-dark: #db2777;
+      --accent-soft: #f472b6;
+      --danger: #f43f5e;
+    }
+    body {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+    }
+    header, header.topbar, nav.topbar, .topbar {
+      background-color: #0b1220 !important;
+      border-bottom: 1px solid #334155 !important;
+      color: #f8fafc !important;
+    }
+    header a, .topbar a, .brand {
+      color: #f8fafc !important;
+    }
+    header a:hover, .topbar a:hover {
+      color: #f472b6 !important;
+    }
+    /* Cartes, panneaux et sections */
+    .card, .panel, .box, section.empty, .sidebar, .circle-sidebar,
+    .chord-card, .upload-card, .profile-card, .drupal-card {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f8fafc !important;
+    }
+    /* Champs de saisie et menus déroulants */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select, textarea {
+      background-color: #0f172a !important;
+      border: 1px solid #334155 !important;
+      color: #f8fafc !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none !important;
+      border-color: #ec4899 !important;
+    }
+    /* Titres et textes secondaires */
+    h1, h2, h3, h4, strong {
+      color: #f8fafc;
+    }
+    .muted, .sub, p.subtitle, small {
+      color: #94a3b8;
+    }
+    /* Liens & accents magenta */
+    a {
+      color: #f472b6;
+    }
+    a:hover {
+      color: #ec4899;
+    }
+    /* Boutons principaux */
+    button.primary, .btn-primary, #btn-login, #btn-register,
+    .cg-btn-primary, button[type="submit"] {
+      background-color: #db2777 !important;
+      border-color: #db2777 !important;
+      color: #ffffff !important;
+    }
+    button.primary:hover, .btn-primary:hover, #btn-login:hover,
+    #btn-register:hover, .cg-btn-primary:hover, button[type="submit"]:hover {
+      background-color: #ec4899 !important;
+      border-color: #ec4899 !important;
+    }
+  </style>
+
+  <style id="topbar-active-icon-css">
+    header a.is-active-page,
+    .topbar a.is-active-page,
+    .topbar-auth-btn.is-active-page {
+      color: #f472b6 !important;
+      background: rgba(236, 72, 153, 0.16) !important;
+      border-color: rgba(244, 114, 182, 0.45) !important;
+      border-radius: 6px;
+    }
+    header a.is-active-page i,
+    .topbar a.is-active-page i,
+    .topbar-auth-btn.is-active-page i {
+      color: #f472b6 !important;
+    }
+  </style>
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+  <link rel="stylesheet" href="topbar.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 </head>
 <body>
   <header class="topbar">
@@ -478,7 +618,8 @@
     <a href="player.html" title="Lecteur alphaTab" aria-label="Lecteur alphaTab"><i class="bi bi-file-earmark-music"></i></a>
     <a href="circle.html" title="Cercle des quintes" aria-label="Cercle des quintes"><i class="bi bi-circle"></i></a>
     <a href="piano.html" title="Piano MIDI" aria-label="Piano MIDI"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v10M11 4v10M15 4v10M19 4v10M7 14v6M12 14v6M17 14v6"/><rect x="5.5" y="4" width="3" height="8" fill="currentColor" stroke="none"/><rect x="9.5" y="4" width="3" height="8" fill="currentColor" stroke="none"/><rect x="13.5" y="4" width="3" height="8" fill="currentColor" stroke="none"/><rect x="17.5" y="4" width="2.5" height="8" fill="currentColor" stroke="none"/></svg></a>
-    <div id="account-bar"><a href="/profile.html" title="Se connecter" aria-label="Se connecter"><i class="bi bi-box-arrow-in-right"></i></a></div>
+            <a href="tuner.html" title="Accordeur"><i class="bi bi-soundwave"></i></a>
+<div id="account-bar"><a href="/profile.html" title="Se connecter" aria-label="Se connecter"><i class="bi bi-box-arrow-in-right"></i></a></div>
   </nav>
 </header>
 
@@ -1298,5 +1439,146 @@
   }
 })();
 </script>
+
+
+<script id="topbar-auth-icons-js">
+(function () {
+  function getToken() {
+    return localStorage.getItem('tabstudio_token') || localStorage.getItem('token') || '';
+  }
+  function getUsername() {
+    return localStorage.getItem('tabstudio_user') || localStorage.getItem('username') || '';
+  }
+
+  function findOldLoginEl(header) {
+    // 1. Par ID / classe classiques
+    let el = header.querySelector(
+      '#btn-topbar-login, .login-btn, .auth-btn, a[href*="profile.html"], a[href*="login"]'
+    );
+    if (el) return el;
+
+    // 2. Sinon, cherche le dernier lien/bouton contenant l'icône bi-box-arrow-in-right ou un SVG de login
+    const candidates = Array.from(header.querySelectorAll('a, button'));
+    for (let i = candidates.length - 1; i >= 0; i--) {
+      const c = candidates[i];
+      if (c.closest('#topbar-auth-group')) continue;
+      if (
+        c.querySelector('.bi-box-arrow-in-right') ||
+        (c.getAttribute('title') || '').toLowerCase().includes('connect') ||
+        (c.getAttribute('aria-label') || '').toLowerCase().includes('connect')
+      ) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+  function renderAuthIcons() {
+    const header = document.querySelector('header, nav, .topbar');
+    if (!header) return;
+
+    const oldLogin = findOldLoginEl(header);
+    let group = document.getElementById('topbar-auth-group');
+
+    if (!group) {
+      group = document.createElement('div');
+      group.id = 'topbar-auth-group';
+      group.className = 'topbar-auth-group';
+
+      if (oldLogin && oldLogin.parentElement) {
+        // REMPLACE l'ancien bouton exactement à sa place
+        oldLogin.parentElement.insertBefore(group, oldLogin);
+        oldLogin.remove();
+      } else {
+        const inner = header.querySelector('.topbar-inner, .nav-inner, .container') || header;
+        inner.appendChild(group);
+      }
+    } else if (oldLogin) {
+      oldLogin.remove();
+    }
+
+    const token = getToken();
+    const user = getUsername() || (document.body.textContent.includes('Bonjour, moussa') ? 'moussa' : '');
+    const isAdmin = (user.toLowerCase() === 'moussa');
+
+    if (!token) {
+      group.innerHTML = `
+        <a href="login.html" class="topbar-auth-btn" title="Se connecter" aria-label="Se connecter">
+          <i class="bi bi-box-arrow-in-right"></i>
+        </a>`;
+    } else {
+      group.innerHTML = `
+        <a href="uploads.html" class="topbar-auth-btn" title="Mon profil / Mes partitions" aria-label="Mes partitions">
+          <i class="bi bi-person-circle"></i>
+        </a>
+        <a href="profile.html#edit" class="topbar-auth-btn" title="Modifier mon profil" aria-label="Modifier mon profil">
+          <i class="bi bi-pencil-square"></i>
+        </a>
+        ${isAdmin ? `
+        <a href="users.html" class="topbar-auth-btn" title="Gestion des utilisateurs" aria-label="Gestion des utilisateurs">
+          <i class="bi bi-people"></i>
+        </a>` : ''}
+        <button type="button" class="topbar-auth-btn logout" id="topbar-logout-btn" title="Se déconnecter" aria-label="Se déconnecter">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>`;
+
+      const outBtn = document.getElementById('topbar-logout-btn');
+      if (outBtn) {
+        outBtn.onclick = async () => {
+          try {
+            await fetch('/api/logout', {
+              method: 'POST',
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+          } catch (e) {}
+          localStorage.removeItem('tabstudio_token');
+          localStorage.removeItem('token');
+          localStorage.removeItem('tabstudio_user');
+          localStorage.removeItem('username');
+          window.location.href = 'login.html';
+        };
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', renderAuthIcons);
+})();
+</script>
+
+<script id="topbar-active-icon-js">
+(function () {
+  function markActiveTopbarLink() {
+    const currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const currentHash = (window.location.hash || '').toLowerCase();
+
+    document.querySelectorAll('header a, .topbar a').forEach(a => {
+      const href = (a.getAttribute('href') || '').toLowerCase();
+      if (!href || href.startsWith('#')) return;
+
+      const [filePart, hashPart] = href.split('#');
+      const targetFile = (filePart.split('/').pop() || 'index.html');
+
+      let isActive = false;
+      if (targetFile === currentFile) {
+        if (hashPart) {
+          isActive = (currentHash === '#' + hashPart);
+        } else {
+          isActive = !currentHash || currentFile !== 'profile.html';
+        }
+      }
+
+      a.classList.toggle('is-active-page', isActive);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    markActiveTopbarLink();
+    // Relance après la génération dynamique des icônes auth à droite
+    setTimeout(markActiveTopbarLink, 100);
+  });
+  window.addEventListener('hashchange', markActiveTopbarLink);
+})();
+</script>
+  <script src="topbar-auth.js"></script>
 </body>
 </html>

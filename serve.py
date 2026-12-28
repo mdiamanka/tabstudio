@@ -1,3 +1,4 @@
+import hmac
 import os
 import json
 import hashlib
@@ -68,12 +69,25 @@ def save_users(users):
 def hash_password(password, salt=None):
     if salt is None:
         salt = secrets.token_hex(16)
-    h = hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
-    return f"{salt}${h}"
+    h = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt.encode("utf-8"),
+        200_000
+    ).hex()
+    return f"pbkdf2${salt}${h}"
 
 def verify_password(password, stored):
-    salt, _ = stored.split("$", 1)
-    return hash_password(password, salt) == stored
+    parts = stored.split("$")
+    if len(parts) == 3 and parts[0] == "pbkdf2":
+        _, salt, _ = parts
+        return hmac.compare_digest(hash_password(password, salt), stored)
+    # Compatibilité avec les anciens mots de passe en sha256 simple (salt$hash)
+    if len(parts) == 2:
+        salt, old_hash = parts
+        check = hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
+        return hmac.compare_digest(check, old_hash)
+    return False
 
 def update_index():
     files = sorted(f for f in os.listdir(TABS_DIR) if f.lower().endswith(EXTS))
@@ -234,6 +248,81 @@ class TabStudioHandler(SimpleHTTPRequestHandler):
             if auth.startswith("Bearer "):
                 delete_session(auth[7:].strip())
             return self.send_json(200, {"ok": True})
+
+
+        # Admin : lister les utilisateurs (réservé à moussa)
+        if path == "/api/admin/users":
+            username = self.get_current_user()
+            if username != "moussa":
+                return self.send_json(403, {"error": "Accès réservé à l'administrateur."})
+            users = load_users()
+            items = []
+            for uname, udata in users.items():
+                items.append({
+                    "username": uname,
+                    "displayName": udata.get("displayName", uname),
+                    "bio": udata.get("bio", ""),
+                    "favoritesCount": len(udata.get("favorites", [])),
+                    "role": "admin" if uname == "moussa" else udata.get("role", "user")
+                })
+            return self.send_json(200, {"users": items})
+
+
+        # Admin : modifier le rôle d'un utilisateur (réservé à moussa)
+        if path == "/api/admin/users/role":
+            username = self.get_current_user()
+            if username != "moussa":
+                return self.send_json(403, {"error": "Accès réservé à l'administrateur."})
+            body = self.read_json_body()
+            target = (body.get("username") or "").strip()
+            new_role = (body.get("role") or "").strip().lower()
+            if not target or new_role not in ("user", "admin"):
+                return self.send_json(400, {"error": "Paramètres invalides."})
+            if target == "moussa":
+                return self.send_json(400, {"error": "Impossible de modifier le rôle du super-admin."})
+            users = load_users()
+            if target not in users:
+                return self.send_json(404, {"error": "Utilisateur introuvable."})
+            users[target]["role"] = new_role
+            save_users(users)
+            return self.send_json(200, {"ok": True, "username": target, "role": new_role})
+
+        # Admin : supprimer un utilisateur (réservé à moussa)
+        if path == "/api/admin/users/delete":
+            username = self.get_current_user()
+            if username != "moussa":
+                return self.send_json(403, {"error": "Accès réservé à l'administrateur."})
+            body = self.read_json_body()
+            target = (body.get("username") or "").strip()
+            if not target:
+                return self.send_json(400, {"error": "Pseudo manquant."})
+            if target == "moussa":
+                return self.send_json(400, {"error": "Impossible de supprimer le compte admin."})
+            users = load_users()
+            if target not in users:
+                return self.send_json(404, {"error": "Utilisateur introuvable."})
+            del users[target]
+            save_users(users)
+            return self.send_json(200, {"ok": True, "deleted": target})
+
+
+        # Mise à jour de la photo de profil (avatar en base64 Data URL)
+        if path == "/api/profile/avatar":
+            username = self.get_current_user()
+            if not username:
+                return self.send_json(401, {"error": "Connexion requise"})
+            body = self.read_json_body()
+            avatar = (body.get("avatar") or "").strip()
+            if not avatar.startswith("data:image/"):
+                return self.send_json(400, {"error": "Format d'image invalide."})
+            if len(avatar) > 2_000_000:
+                return self.send_json(400, {"error": "Image trop lourde (max ~1.5 Mo)."})
+            users = load_users()
+            if username not in users:
+                return self.send_json(404, {"error": "Utilisateur introuvable"})
+            users[username]["avatar"] = avatar
+            save_users(users)
+            return self.send_json(200, {"ok": True, "avatar": avatar})
 
         # Mise à jour du profil
         if path == "/api/profile":

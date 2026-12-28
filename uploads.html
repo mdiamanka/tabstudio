@@ -524,6 +524,247 @@ header, nav {
       line-height: 1 !important;
     }
   </style>
+
+  <style id="topbar-auth-icons-css">
+    .topbar-auth-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-left: auto;
+    }
+    .topbar-auth-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 1.05rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .topbar-auth-btn:hover {
+      color: #f472b6;
+      background: rgba(244, 114, 182, 0.12);
+      border-color: rgba(244, 114, 182, 0.35);
+    }
+    .topbar-auth-btn.logout:hover {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.15);
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+    .topbar-auth-btn.hidden {
+      display: none !important;
+    }
+  </style>
+
+  <style id="force-hidden-css">
+    .hidden, #login-notice.hidden { display: none !important; }
+  </style>
+
+  <style id="tabstudio-theme-css">
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ec4899;
+      --accent-dark: #db2777;
+      --accent-soft: #f472b6;
+      --danger: #f43f5e;
+    }
+    body {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+    }
+    header, header.topbar, nav.topbar, .topbar {
+      background-color: #0b1220 !important;
+      border-bottom: 1px solid #334155 !important;
+      color: #f8fafc !important;
+    }
+    header a, .topbar a, .brand {
+      color: #f8fafc !important;
+    }
+    header a:hover, .topbar a:hover {
+      color: #f472b6 !important;
+    }
+    /* Cartes, panneaux et sections */
+    .card, .panel, .box, section.empty, .sidebar, .circle-sidebar,
+    .chord-card, .upload-card, .profile-card, .drupal-card {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f8fafc !important;
+    }
+    /* Champs de saisie et menus déroulants */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select, textarea {
+      background-color: #0f172a !important;
+      border: 1px solid #334155 !important;
+      color: #f8fafc !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none !important;
+      border-color: #ec4899 !important;
+    }
+    /* Titres et textes secondaires */
+    h1, h2, h3, h4, strong {
+      color: #f8fafc;
+    }
+    .muted, .sub, p.subtitle, small {
+      color: #94a3b8;
+    }
+    /* Liens & accents magenta */
+    a {
+      color: #f472b6;
+    }
+    a:hover {
+      color: #ec4899;
+    }
+    /* Boutons principaux */
+    button.primary, .btn-primary, #btn-login, #btn-register,
+    .cg-btn-primary, button[type="submit"] {
+      background-color: #db2777 !important;
+      border-color: #db2777 !important;
+      color: #ffffff !important;
+    }
+    button.primary:hover, .btn-primary:hover, #btn-login:hover,
+    #btn-register:hover, .cg-btn-primary:hover, button[type="submit"]:hover {
+      background-color: #ec4899 !important;
+      border-color: #ec4899 !important;
+    }
+  </style>
+
+  <style id="lastfm-profile-css">
+    .lfm-header {
+      max-width: 960px;
+      margin: 1.25rem auto 1.5rem;
+      background: linear-gradient(120deg, #1e293b 0%, #0b1220 75%);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .lfm-banner {
+      padding: 1.5rem 1.5rem 0;
+      display: flex;
+      align-items: flex-end;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .lfm-avatar-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .lfm-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ec4899;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      color: #f472b6;
+    }
+    .lfm-avatar-edit {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      background: #db2777;
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      border: 2px solid #0b1220;
+    }
+    .lfm-meta { flex: 1; min-width: 200px; padding-bottom: 0.85rem; }
+    .lfm-name { margin: 0; font-size: 1.6rem; font-weight: 800; color: #f8fafc; }
+    .lfm-bio { margin: 0.25rem 0 0; font-size: 0.88rem; color: #94a3b8; }
+    .lfm-tabs {
+      display: flex;
+      gap: 1.25rem;
+      margin-top: 1rem;
+      padding: 0 1.5rem;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+      background: rgba(11, 18, 32, 0.55);
+      overflow-x: auto;
+    }
+    .lfm-tabs a {
+      padding: 0.65rem 0;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .lfm-tabs a.active, .lfm-tabs a:hover {
+      color: #f472b6;
+      border-bottom-color: #ec4899;
+    }
+    .lfm-stats {
+      max-width: 960px;
+      margin: -0.75rem auto 1.5rem;
+      padding: 0 0.5rem;
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .lfm-stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+    }
+    .lfm-stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+  </style>
+
+  <style id="topbar-active-icon-css">
+    header a.is-active-page,
+    .topbar a.is-active-page,
+    .topbar-auth-btn.is-active-page {
+      color: #f472b6 !important;
+      background: rgba(236, 72, 153, 0.16) !important;
+      border-color: rgba(244, 114, 182, 0.45) !important;
+      border-radius: 6px;
+    }
+    header a.is-active-page i,
+    .topbar a.is-active-page i,
+    .topbar-auth-btn.is-active-page i {
+      color: #f472b6 !important;
+    }
+  </style>
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+  <link rel="stylesheet" href="topbar.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 </head>
 <body>
   <header class="topbar">
@@ -534,7 +775,8 @@ header, nav {
     <a href="player.html" title="Lecteur alphaTab" aria-label="Lecteur alphaTab"><i class="bi bi-file-earmark-music"></i></a>
     <a href="circle.html" title="Cercle des quintes" aria-label="Cercle des quintes"><i class="bi bi-circle"></i></a>
     <a href="piano.html" title="Piano MIDI" aria-label="Piano MIDI"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v10M11 4v10M15 4v10M19 4v10M7 14v6M12 14v6M17 14v6"/><rect x="5.5" y="4" width="3" height="8" fill="currentColor" stroke="none"/><rect x="9.5" y="4" width="3" height="8" fill="currentColor" stroke="none"/><rect x="13.5" y="4" width="3" height="8" fill="currentColor" stroke="none"/><rect x="17.5" y="4" width="2.5" height="8" fill="currentColor" stroke="none"/></svg></a>
-    <div id="account-bar"><a href="/profile.html" title="Se connecter" aria-label="Se connecter"><i class="bi bi-box-arrow-in-right"></i></a></div>
+            <a href="tuner.html" title="Accordeur"><i class="bi bi-soundwave"></i></a>
+<div id="account-bar"><a href="/profile.html" title="Se connecter" aria-label="Se connecter"><i class="bi bi-box-arrow-in-right"></i></a></div>
   </nav>
 </header>
 
@@ -739,13 +981,13 @@ header, nav {
             accLink.title = "Connecté en tant que " + (me.displayName || me.username);
             uploadsLink.style.display = "inline-flex";
           } else {
-            document.getElementById("login-notice").classList.remove("hidden");
+            if (!document.body.textContent.includes("Bonjour,")) document.getElementById("login-notice").classList.remove("hidden");
           }
         } catch (e) {
-          document.getElementById("login-notice").classList.remove("hidden");
+          if (!document.body.textContent.includes("Bonjour,")) document.getElementById("login-notice").classList.remove("hidden");
         }
       } else {
-        document.getElementById("login-notice").classList.remove("hidden");
+        if (!document.body.textContent.includes("Bonjour,")) document.getElementById("login-notice").classList.remove("hidden");
       }
 
       try {
@@ -968,5 +1210,270 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 })();
 </script>
+
+
+<script id="topbar-auth-icons-js">
+(function () {
+  function getToken() {
+    return localStorage.getItem('tabstudio_token') || localStorage.getItem('token') || '';
+  }
+  function getUsername() {
+    return localStorage.getItem('tabstudio_user') || localStorage.getItem('username') || '';
+  }
+
+  function findOldLoginEl(header) {
+    // 1. Par ID / classe classiques
+    let el = header.querySelector(
+      '#btn-topbar-login, .login-btn, .auth-btn, a[href*="profile.html"], a[href*="login"]'
+    );
+    if (el) return el;
+
+    // 2. Sinon, cherche le dernier lien/bouton contenant l'icône bi-box-arrow-in-right ou un SVG de login
+    const candidates = Array.from(header.querySelectorAll('a, button'));
+    for (let i = candidates.length - 1; i >= 0; i--) {
+      const c = candidates[i];
+      if (c.closest('#topbar-auth-group')) continue;
+      if (
+        c.querySelector('.bi-box-arrow-in-right') ||
+        (c.getAttribute('title') || '').toLowerCase().includes('connect') ||
+        (c.getAttribute('aria-label') || '').toLowerCase().includes('connect')
+      ) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+  function renderAuthIcons() {
+    const header = document.querySelector('header, nav, .topbar');
+    if (!header) return;
+
+    const oldLogin = findOldLoginEl(header);
+    let group = document.getElementById('topbar-auth-group');
+
+    if (!group) {
+      group = document.createElement('div');
+      group.id = 'topbar-auth-group';
+      group.className = 'topbar-auth-group';
+
+      if (oldLogin && oldLogin.parentElement) {
+        // REMPLACE l'ancien bouton exactement à sa place
+        oldLogin.parentElement.insertBefore(group, oldLogin);
+        oldLogin.remove();
+      } else {
+        const inner = header.querySelector('.topbar-inner, .nav-inner, .container') || header;
+        inner.appendChild(group);
+      }
+    } else if (oldLogin) {
+      oldLogin.remove();
+    }
+
+    const token = getToken();
+    const user = getUsername() || (document.body.textContent.includes('Bonjour, moussa') ? 'moussa' : '');
+    const isAdmin = (user.toLowerCase() === 'moussa');
+
+    if (!token) {
+      group.innerHTML = `
+        <a href="login.html" class="topbar-auth-btn" title="Se connecter" aria-label="Se connecter">
+          <i class="bi bi-box-arrow-in-right"></i>
+        </a>`;
+    } else {
+      group.innerHTML = `
+        <a href="uploads.html" class="topbar-auth-btn" title="Mon profil / Mes partitions" aria-label="Mes partitions">
+          <i class="bi bi-person-circle"></i>
+        </a>
+        <a href="profile.html#edit" class="topbar-auth-btn" title="Modifier mon profil" aria-label="Modifier mon profil">
+          <i class="bi bi-pencil-square"></i>
+        </a>
+        ${isAdmin ? `
+        <a href="users.html" class="topbar-auth-btn" title="Gestion des utilisateurs" aria-label="Gestion des utilisateurs">
+          <i class="bi bi-people"></i>
+        </a>` : ''}
+        <button type="button" class="topbar-auth-btn logout" id="topbar-logout-btn" title="Se déconnecter" aria-label="Se déconnecter">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>`;
+
+      const outBtn = document.getElementById('topbar-logout-btn');
+      if (outBtn) {
+        outBtn.onclick = async () => {
+          try {
+            await fetch('/api/logout', {
+              method: 'POST',
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+          } catch (e) {}
+          localStorage.removeItem('tabstudio_token');
+          localStorage.removeItem('token');
+          localStorage.removeItem('tabstudio_user');
+          localStorage.removeItem('username');
+          window.location.href = 'login.html';
+        };
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', renderAuthIcons);
+})();
+</script>
+
+
+
+
+<script id="hide-login-notice-js">
+(function () {
+  function hideNotice() {
+    const txt = document.body.textContent || '';
+    const isLoggedIn = txt.includes('Bonjour,') && !txt.includes('Bonjour, invité');
+    if (!isLoggedIn) return;
+
+    // 1. Par ID classique
+    const byId = document.getElementById('login-notice');
+    if (byId) byId.style.setProperty('display', 'none', 'important');
+
+    // 2. Par texte exact (si l'ID est différent)
+    document.querySelectorAll('div, p, section, aside').forEach(el => {
+      if (el.children.length <= 3 && el.textContent.includes('pour voir tes partitions uploadées')) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    hideNotice();
+    setTimeout(hideNotice, 200);
+    setTimeout(hideNotice, 600);
+  });
+})();
+</script>
+
+<div id="lfm-profile-shell">
+  <section class="lfm-header">
+    <div class="lfm-banner">
+      <label class="lfm-avatar-wrap" title="Changer ma photo de profil">
+        <img id="lfm-avatar-img" class="lfm-avatar" style="display:none;" alt="Avatar" />
+        <div id="lfm-avatar-fallback" class="lfm-avatar"><i class="bi bi-person"></i></div>
+        <span class="lfm-avatar-edit"><i class="bi bi-camera"></i></span>
+        <input id="lfm-avatar-input" type="file" accept="image/*" style="display:none;" />
+      </label>
+      <div class="lfm-meta">
+        <h2 class="lfm-name" id="lfm-display-name">TabStudio</h2>
+        <p class="lfm-bio" id="lfm-bio-text">Guitariste & créateur sur TabStudio</p>
+      </div>
+    </div>
+    <nav class="lfm-tabs">
+      <a href="uploads.html" class="active">Aperçu</a>
+      <a href="uploads.html">Partitions</a>
+      <a href="profile.html#edit">Modifier le profil</a>
+      <a href="about.html">À propos & Contact</a>
+    </nav>
+  </section>
+  <div class="lfm-stats">
+    <div>
+      <div class="lfm-stat-label">Partitions</div>
+      <div class="lfm-stat-val" id="lfm-stat-tabs">5</div>
+    </div>
+    <div>
+      <div class="lfm-stat-label">Favoris</div>
+      <div class="lfm-stat-val" id="lfm-stat-favs">—</div>
+    </div>
+    <div>
+      <div class="lfm-stat-label">Statut</div>
+      <div class="lfm-stat-val" style="color:#f472b6;" id="lfm-stat-role">Membre</div>
+    </div>
+  </div>
+</div>
+
+<script id="lastfm-profile-js">
+(function () {
+  function getToken() {
+    return localStorage.getItem('tabstudio_token') || localStorage.getItem('token') || '';
+  }
+  function getUsername() {
+    return localStorage.getItem('tabstudio_user') || localStorage.getItem('username') || '';
+  }
+  function showAvatar(dataUrl) {
+    const img = document.getElementById('lfm-avatar-img');
+    const fb = document.getElementById('lfm-avatar-fallback');
+    if (dataUrl && img && fb) {
+      img.src = dataUrl;
+      img.style.display = 'block';
+      fb.style.display = 'none';
+    }
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const shell = document.getElementById('lfm-profile-shell');
+    const main = document.querySelector('main') || document.body.children[1];
+    if (shell && main && main.parentElement) {
+      main.parentElement.insertBefore(shell, main);
+    }
+    const user = getUsername();
+    if (user) {
+      document.getElementById('lfm-display-name').textContent = user;
+      document.getElementById('lfm-stat-role').textContent = user.toLowerCase() === 'moussa' ? 'Admin' : 'Membre';
+      const saved = localStorage.getItem('tabstudio_avatar_' + user);
+      if (saved) showAvatar(saved);
+    }
+    const input = document.getElementById('lfm-avatar-input');
+    if (input) {
+      input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const dataUrl = e.target.result;
+          showAvatar(dataUrl);
+          if (user) localStorage.setItem('tabstudio_avatar_' + user, dataUrl);
+          const token = getToken();
+          if (token) {
+            try {
+              await fetch('/api/profile/avatar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ avatar: dataUrl })
+              });
+            } catch (err) {}
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+  });
+})();
+</script>
+
+<script id="topbar-active-icon-js">
+(function () {
+  function markActiveTopbarLink() {
+    const currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const currentHash = (window.location.hash || '').toLowerCase();
+
+    document.querySelectorAll('header a, .topbar a').forEach(a => {
+      const href = (a.getAttribute('href') || '').toLowerCase();
+      if (!href || href.startsWith('#')) return;
+
+      const [filePart, hashPart] = href.split('#');
+      const targetFile = (filePart.split('/').pop() || 'index.html');
+
+      let isActive = false;
+      if (targetFile === currentFile) {
+        if (hashPart) {
+          isActive = (currentHash === '#' + hashPart);
+        } else {
+          isActive = !currentHash || currentFile !== 'profile.html';
+        }
+      }
+
+      a.classList.toggle('is-active-page', isActive);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    markActiveTopbarLink();
+    // Relance après la génération dynamique des icônes auth à droite
+    setTimeout(markActiveTopbarLink, 100);
+  });
+  window.addEventListener('hashchange', markActiveTopbarLink);
+})();
+</script>
+  <script src="topbar-auth.js"></script>
 </body>
 </html>

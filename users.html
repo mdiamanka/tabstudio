@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabStudio — Gestion des utilisateurs</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ec4899;
+      --accent-dark: #db2777;
+      --accent-soft: #f472b6;
+      --danger: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header.topbar {
+      background: #0b1220;
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1rem;
+    }
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .brand span { color: var(--accent-soft); }
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .topbar-nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.95rem;
+      padding: 0.3rem 0.45rem;
+      border-radius: 6px;
+    }
+    .topbar-nav a:hover {
+      color: var(--accent-soft);
+      background: rgba(244, 114, 182, 0.1);
+    }
+    main {
+      max-width: 960px;
+      margin: 2rem auto 4rem;
+      padding: 0 1rem;
+    }
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .page-head h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .page-head h1 i { color: var(--accent-soft); }
+    .stats {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+    .stat-pill strong { color: var(--accent-soft); }
+    .toolbar {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .btn {
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--accent); }
+    .btn-ghost {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+    .btn-ghost:hover { border-color: var(--accent-soft); color: var(--accent-soft); background: var(--card); }
+    .panel {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .user-row:last-child { border-bottom: none; }
+    .user-row:hover { background: rgba(30, 41, 59, 0.7); }
+    .user-info { display: flex; flex-direction: column; gap: 0.2rem; }
+    .user-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .user-handle { color: var(--muted); font-weight: 400; font-size: 0.86rem; }
+    .badge {
+      font-size: 0.68rem;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-dark);
+      color: #fff;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-user {
+      background: #334155;
+      color: #cbd5e1;
+    }
+    .user-sub { font-size: 0.8rem; color: var(--muted); }
+    .btn-del {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: #fda4af;
+      border-radius: 7px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn-del:hover { background: #e11d48; color: #fff; }
+    .notice {
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .notice.error { color: #fda4af; }
+    .hidden { display: none !important; }
+  </style>
+  <style id="topbar-auth-icons-css">
+    .topbar-auth-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-left: auto;
+    }
+    .topbar-auth-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 1.05rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .topbar-auth-btn:hover {
+      color: #f472b6;
+      background: rgba(244, 114, 182, 0.12);
+      border-color: rgba(244, 114, 182, 0.35);
+    }
+    .topbar-auth-btn.logout:hover {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.15);
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+  </style>
+
+  <style id="topbar-active-icon-css">
+    header a.is-active-page,
+    .topbar a.is-active-page,
+    .topbar-auth-btn.is-active-page {
+      color: #f472b6 !important;
+      background: rgba(236, 72, 153, 0.16) !important;
+      border-color: rgba(244, 114, 182, 0.45) !important;
+      border-radius: 6px;
+    }
+    header a.is-active-page i,
+    .topbar a.is-active-page i,
+    .topbar-auth-btn.is-active-page i {
+      color: #f472b6 !important;
+    }
+  </style>
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+  <link rel="stylesheet" href="topbar.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="topbar">
+  <nav class="topbar-nav">
+    <a href="index.html" class="brand" title="Accueil TabStudio"><strong>TabStudio</strong></a>
+    <a href="index.html" title="Gammes" aria-label="Gammes"><i class="bi bi-music-note-list"></i></a>
+    <a href="progressions.html" title="Progressions" aria-label="Progressions"><i class="bi bi-grid-3x3-gap"></i></a>
+    <a href="player.html" title="Lecteur alphaTab" aria-label="Lecteur alphaTab"><i class="bi bi-file-earmark-music"></i></a>
+    <a href="circle.html" title="Cercle des quintes" aria-label="Cercle des quintes"><i class="bi bi-circle"></i></a>
+    <a href="piano.html" title="Piano MIDI" aria-label="Piano MIDI"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v10M11 4v10M15 4v10M19 4v10M7 14v6M12 14v6M17 14v6"/><rect x="5.5" y="4" width="3" height="8" fill="currentColor" stroke="none"/><rect x="9.5" y="4" width="3" height="8" fill="currentColor" stroke="none"/><rect x="13.5" y="4" width="3" height="8" fill="currentColor" stroke="none"/><rect x="17.5" y="4" width="2.5" height="8" fill="currentColor" stroke="none"/></svg></a>
+            <a href="tuner.html" title="Accordeur"><i class="bi bi-soundwave"></i></a>
+<div id="account-bar"><a href="/profile.html" title="Se connecter" aria-label="Se connecter"><i class="bi bi-box-arrow-in-right"></i></a></div>
+  </nav>
+</header>
+
+  <main>
+    <div class="page-head">
+      <h1><i class="bi bi-people"></i> Gestion des utilisateurs</h1>
+      <div class="stats">
+        <span class="stat-pill">Total : <strong id="stat-total">0</strong></span>
+        <span class="stat-pill">Admin : <strong>moussa</strong></span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="user-search" class="search-input" placeholder="Rechercher par pseudo ou nom affiché..." />
+      <button type="button" id="btn-refresh" class="btn btn-ghost"><i class="bi bi-arrow-clockwise"></i> Actualiser</button>
+    </div>
+
+    <div class="panel">
+      <div id="users-notice" class="notice">Chargement des utilisateurs...</div>
+      <div id="users-list"></div>
+    </div>
+  </main>
+
+  <script id="topbar-auth-icons-js">
+(function () {
+  function getToken() {
+    return localStorage.getItem('tabstudio_token') || localStorage.getItem('token') || '';
+  }
+  function getUsername() {
+    return localStorage.getItem('tabstudio_user') || localStorage.getItem('username') || '';
+  }
+
+  function renderAuthIcons() {
+    const header = document.querySelector('header, nav, .topbar');
+    if (!header) return;
+
+    // Supprime toute ancienne icône de connexion restante
+    header.querySelectorAll('a, button').forEach(el => {
+      if (el.closest('#topbar-auth-group')) return;
+      if (el.querySelector('.bi-box-arrow-in-right') || (el.getAttribute('href') || '').includes('profile.html')) {
+        el.remove();
+      }
+    });
+
+    let group = document.getElementById('topbar-auth-group');
+    if (!group) {
+      group = document.createElement('div');
+      group.id = 'topbar-auth-group';
+      group.className = 'topbar-auth-group';
+      const inner = header.querySelector('.topbar-inner, .nav-inner, .container') || header;
+      inner.appendChild(group);
+    }
+
+    const token = getToken();
+    const user = getUsername() || 'moussa';
+    const isAdmin = (user.toLowerCase() === 'moussa');
+
+    if (!token) {
+      group.innerHTML = `<a href="login.html" class="topbar-auth-btn" title="Se connecter"><i class="bi bi-box-arrow-in-right"></i></a>`;
+    } else {
+      group.innerHTML = `
+        <a href="uploads.html" class="topbar-auth-btn" title="Mon profil / Mes partitions"><i class="bi bi-person-circle"></i></a>
+        <a href="profile.html#edit" class="topbar-auth-btn" title="Modifier mon profil"><i class="bi bi-pencil-square"></i></a>
+        ${isAdmin ? `<a href="users.html" class="topbar-auth-btn is-active-page" title="Gestion des utilisateurs"><i class="bi bi-people"></i></a>` : ''}
+        <button type="button" class="topbar-auth-btn logout" id="topbar-logout-btn" title="Se déconnecter"><i class="bi bi-box-arrow-right"></i></button>`;
+      const outBtn = document.getElementById('topbar-logout-btn');
+      if (outBtn) {
+        outBtn.onclick = async () => {
+          try { await fetch('/api/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } }); } catch (e) {}
+          localStorage.removeItem('tabstudio_token');
+          localStorage.removeItem('token');
+          localStorage.removeItem('tabstudio_user');
+          localStorage.removeItem('username');
+          window.location.href = 'login.html';
+        };
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', renderAuthIcons);
+})();
+</script>
+
+  <script>
+  (function () {
+    let allUsers = [];
+
+    function getToken() {
+      return localStorage.getItem('tabstudio_token') || localStorage.getItem('token') || '';
+    }
+
+    function renderUsers() {
+      const list = document.getElementById('users-list');
+      const notice = document.getElementById('users-notice');
+      const q = (document.getElementById('user-search').value || '').trim().toLowerCase();
+
+      const filtered = allUsers.filter(u =>
+        u.username.toLowerCase().includes(q) ||
+        (u.displayName || '').toLowerCase().includes(q)
+      );
+
+      document.getElementById('stat-total').textContent = allUsers.length;
+      list.innerHTML = '';
+
+      if (!filtered.length) {
+        notice.className = 'notice';
+        notice.textContent = q ? 'Aucun utilisateur ne correspond à la recherche.' : 'Aucun utilisateur trouvé.';
+        notice.classList.remove('hidden');
+        return;
+      }
+
+      notice.classList.add('hidden');
+      filtered.forEach(u => {
+        const isAdmin = u.role === 'admin';
+        const row = document.createElement('div');
+        row.className = 'user-row';
+        row.innerHTML = `
+          <div class="user-info">
+            <div class="user-title">
+              <a href="uploads.html?user=${encodeURIComponent(u.username)}" style="color:inherit;text-decoration:none;border-bottom:1px dashed #f472b6;" title="Voir le profil de @${u.username}">${u.displayName || u.username}</a>
+              <span class="user-handle">@${u.username}</span>
+              <span class="badge ${isAdmin ? '' : 'badge-user'}">${isAdmin ? 'Admin' : 'Membre'}</span>
+            </div>
+            <div class="user-sub">${u.favoritesCount} favori(s)${u.bio ? ' · ' + u.bio : ''}</div>
+          </div>
+          ${u.username === 'moussa' ? '' : `
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <select class="role-select" data-user="${u.username}" style="background:#0f172a;border:1px solid #334155;color:#f8fafc;border-radius:7px;padding:0.3rem 0.5rem;font-size:0.8rem;">
+              <option value="user" ${u.role !== 'admin' ? 'selected' : ''}>Membre</option>
+              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+            </select>
+            <button type="button" class="btn-del" data-user="${u.username}"><i class="bi bi-trash"></i> Supprimer</button>
+          </div>`}
+        `;
+        const roleSel = row.querySelector('.role-select');
+        if (roleSel) {
+          roleSel.onchange = async () => {
+            const r = await fetch('/api/admin/users/role', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + getToken()
+              },
+              body: JSON.stringify({ username: u.username, role: roleSel.value })
+            });
+            if (r.ok) loadUsers();
+            else { alert("Impossible de modifier le rôle."); loadUsers(); }
+          };
+        }
+        const delBtn = row.querySelector('.btn-del');
+        if (delBtn) {
+          delBtn.onclick = async () => {
+            if (!confirm(`Supprimer définitivement le compte @${u.username} ?`)) return;
+            const r = await fetch('/api/admin/users/delete', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + getToken()
+              },
+              body: JSON.stringify({ username: u.username })
+            });
+            if (r.ok) loadUsers();
+            else alert("Impossible de supprimer cet utilisateur.");
+          };
+        }
+        list.appendChild(row);
+      });
+    }
+
+    async function loadUsers() {
+      const token = getToken();
+      const notice = document.getElementById('users-notice');
+      const list = document.getElementById('users-list');
+      list.innerHTML = '';
+
+      if (!token) {
+        notice.className = 'notice error';
+        notice.innerHTML = 'Connexion requise. <a href="login.html" style="color:#f472b6;">Se connecter</a>';
+        notice.classList.remove('hidden');
+        return;
+      }
+
+      notice.className = 'notice';
+      notice.textContent = 'Chargement des utilisateurs...';
+      notice.classList.remove('hidden');
+
+      try {
+        const res = await fetch('/api/admin/users', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (res.status === 403 || res.status === 401) {
+          notice.className = 'notice error';
+          notice.textContent = 'Accès réservé à l’administrateur (moussa).';
+          return;
+        }
+        if (!res.ok) {
+          notice.className = 'notice error';
+          notice.textContent = 'Erreur serveur lors du chargement des utilisateurs.';
+          return;
+        }
+        const data = await res.json();
+        allUsers = data.users || [];
+        renderUsers();
+      } catch (e) {
+        notice.className = 'notice error';
+        notice.textContent = 'Impossible de contacter serve.py.';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('user-search').addEventListener('input', renderUsers);
+      document.getElementById('btn-refresh').addEventListener('click', loadUsers);
+      loadUsers();
+    });
+  })();
+  </script>
+
+<script id="topbar-active-icon-js">
+(function () {
+  function markActiveTopbarLink() {
+    const currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const currentHash = (window.location.hash || '').toLowerCase();
+
+    document.querySelectorAll('header a, .topbar a').forEach(a => {
+      const href = (a.getAttribute('href') || '').toLowerCase();
+      if (!href || href.startsWith('#')) return;
+
+      const [filePart, hashPart] = href.split('#');
+      const targetFile = (filePart.split('/').pop() || 'index.html');
+
+      let isActive = false;
+      if (targetFile === currentFile) {
+        if (hashPart) {
+          isActive = (currentHash === '#' + hashPart);
+        } else {
+          isActive = !currentHash || currentFile !== 'profile.html';
+        }
+      }
+
+      a.classList.toggle('is-active-page', isActive);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    markActiveTopbarLink();
+    // Relance après la génération dynamique des icônes auth à droite
+    setTimeout(markActiveTopbarLink, 100);
+  });
+  window.addEventListener('hashchange', markActiveTopbarLink);
+})();
+</script>
+  <script src="topbar-auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+/* Topbar unique pour tout TabStudio */
+header.topbar, header {
+  background-color: #0b1220 !important;
+  border-bottom: 1px solid #334155 !important;
+  width: 100% !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  padding: 0 1.25rem !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
+}
+
+.topbar-inner, .nav-inner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+  max-width: 960px !important;
+  height: 100% !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  gap: 0.75rem !important;
+  box-sizing: border-box !important;
+}
+
+/* Logo TabStudio */
+header .brand, .topbar .brand, header a.brand {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1 !important;
+  color: #f8fafc !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  margin: 0 0.75rem 0 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+}
+
+/* Icônes de navigation à gauche */
+.topbar-nav, header nav {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.35rem !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+.topbar-nav a, header nav a, .topbar-auth-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #cbd5e1 !important;
+  font-size: 1.05rem !important;
+  text-decoration: none !important;
+  border-radius: 6px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  cursor: pointer !important;
+  transition: color 0.15s ease, background-color 0.15s ease !important;
+}
+
+/* Hover & Page active */
+.topbar-nav a:hover, header nav a:hover, .topbar-auth-btn:hover,
+header a.brand:hover, .topbar .brand:hover {
+  color: #f472b6 !important;
+  background-color: rgba(244, 114, 182, 0.12) !important;
+}
+
+.topbar-nav a.is-active-page, header nav a.is-active-page, .topbar-auth-btn.is-active-page {
+  color: #f472b6 !important;
+  background-color: rgba(236, 72, 153, 0.16) !important;
+  border-color: rgba(244, 114, 182, 0.45) !important;
+}
+
+/* Groupe des 4 icônes auth à droite */
+#topbar-auth-group, .topbar-auth-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 0.35rem !important;
+  margin-left: auto !important;
+  flex-shrink: 0 !important;
+}
+
+.topbar-auth-btn.logout:hover {
+  color: #fda4af !important;
+  background-color: rgba(244, 63, 94, 0.15) !important;
+}
+
+/* Fix absolu : aligne le header directement sur le bord du contenu (960px) */
+header.topbar, header {
+  padding-left: max(1rem, calc((100% - 960px) / 2)) !important;
+  padding-right: max(1rem, calc((100% - 960px) / 2)) !important;
+}
+header.topbar > *, header > * {
+  flex-shrink: 0 !important;
+}
+
+/* Espace propre entre TabStudio et la première icône */
+header .brand, .topbar .brand, header a.brand, .topbar-brand {
+  margin-right: 1.5rem !important;
+  padding-right: 0.25rem !important;
+  flex-shrink: 0 !important;
+}
+.topbar-nav, header nav {
+  gap: 0.5rem !important;
+}
+
+/* Fix définitif : empêche le texte "TabStudio" d'être forcé en width: 32px */
+header a.brand,
+.topbar a.brand,
+.topbar-brand,
+header nav a:first-child:has(span),
+header a[title="Accueil TabStudio"],
+.topbar a[title="Accueil TabStudio"] {
+  width: auto !important;
+  min-width: fit-content !important;
+  padding: 0 0.5rem 0 0 !important;
+  margin-right: 1.5rem !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+/* Taille fixe en pixels pour éviter toute différence de rem entre pages */
+header .brand,
+.topbar .brand,
+.topbar-brand,
+header a.brand,
+header a[title="Accueil TabStudio"],
+.topbar a[title="Accueil TabStudio"] {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* Typographie moderne unifiée (Inter + JetBrains Mono) */
+body, button, input, select, textarea {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+header .brand, .topbar .brand, header a.brand {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  font-weight: 800 !important;
+}
+pre, code, .tab, .tablature, .ascii-tab {
+  font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+}
+/* Contraste propre pour le bouton de validation sur login.html */
+.btn-submit {
+  background-color: #db2777 !important;
+  color: #ffffff !important;
+}
+.btn-submit:hover {
+  background-color: #ec4899 !important;
+}
+
+/* Typographie globale unique TabStudio (en pixels pour 0 différence entre pages) */
+html {
+  font-size: 16px !important;
+}
+
+html, body, button, input, select, textarea, p, span, a, label, li, footer, nav {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+
+header .brand,
+.topbar .brand,
+.topbar-brand,
+header a.brand {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.02em !important;
+}
+
+h1 {
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+}
+
+h2 {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+}
+
+footer, footer a, footer span, .site-footer, .site-footer a, .site-footer span {
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+
+pre, code, .tab, .tablature, .ascii-tab {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+/* Alignement strict piano et topbar */
+header.topbar, header {
+  height: 52px !important;
+  min-height: 52px !important;
+  max-height: 52px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+.topbar-nav a, header nav a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+.topbar-nav a svg, header nav a svg {
+  width: 18px !important;
+  height: 18px !important;
+  display: block !important;
+}
+
+/* Pousse le bouton login à droite sur about.html s'il est hors de #topbar-auth-group */
+.topbar-nav a[href="login.html"],
+header nav a[href="login.html"] {
+  margin-left: auto !important;
+}
+
+/* Force le groupe auth tout à droite */
+.topbar-inner, .nav-inner {
+  width: 100% !important;
+  max-width: 960px !important;
+  justify-content: flex-start !important;
+}
+#topbar-auth-group, .topbar-auth-group {
+  margin-left: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}

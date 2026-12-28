@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabStudio — Accordeur (Tuner)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="topbar.css" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-dark: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ec4899;
+      --accent-dark: #db2777;
+      --accent-soft: #f472b6;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    main {
+      flex: 1;
+      max-width: 720px;
+      width: 100%;
+      margin: 2rem auto 3rem;
+      padding: 0 1rem;
+    }
+    .tuner-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem 1.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+    .tuner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .tuner-title {
+      margin: 0;
+      font-size: 20px !important;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .tuner-title i { color: var(--accent-soft); }
+    .mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem;
+    }
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--accent-dark);
+      color: #fff;
+    }
+
+    /* Jauge façon GuitarTuna */
+    .note-display {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin: 0.25rem 0;
+      color: var(--text);
+      transition: color 0.15s ease;
+    }
+    .note-display.in-tune { color: var(--ok); }
+    .note-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .status-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      min-height: 24px;
+    }
+    .status-pill.ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .status-pill.low, .status-pill.high { background: rgba(236, 72, 153, 0.18); color: #f9a8d4; }
+
+    .meter-wrap {
+      position: relative;
+      max-width: 520px;
+      margin: 0 auto 2rem;
+      padding: 1.25rem 0 0.75rem;
+    }
+    .meter-track {
+      position: relative;
+      height: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-center-zone {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 28px;
+      transform: translateX(-50%);
+      background: rgba(34, 197, 94, 0.25);
+      border-left: 1px solid rgba(34, 197, 94, 0.5);
+      border-right: 1px solid rgba(34, 197, 94, 0.5);
+    }
+    .meter-center-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      transform: translateX(-50%);
+      background: var(--ok);
+      z-index: 2;
+    }
+    .meter-needle {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid #fff;
+      transform: translateX(-50%);
+      transition: left 0.08s linear, background-color 0.15s ease;
+      box-shadow: 0 0 14px rgba(236, 72, 153, 0.7);
+      z-index: 3;
+    }
+    .meter-needle.in-tune {
+      background: var(--ok);
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.85);
+    }
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 0.55rem;
+    }
+
+    /* Boutons des 6 cordes */
+    .strings-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.65rem;
+      max-width: 520px;
+      margin: 0 auto 1.75rem;
+    }
+    @media (max-width: 520px) {
+      .strings-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .string-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 0.25rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      transition: all 0.15s ease;
+    }
+    .string-btn:hover { border-color: var(--accent-soft); }
+    .string-btn.active {
+      border-color: var(--accent);
+      background: rgba(236, 72, 153, 0.15);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .string-btn.in-tune {
+      border-color: var(--ok);
+      background: rgba(34, 197, 94, 0.16);
+      box-shadow: 0 0 0 1px var(--ok);
+    }
+    .string-note {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .string-fr {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .string-hz {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .mic-btn {
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 0.75rem 1.8rem;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .mic-btn:hover { background: var(--accent); }
+    .mic-btn.running {
+      background: #334155;
+      color: #f8fafc;
+    }
+    .mic-hint {
+      margin-top: 0.75rem;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    footer.site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--card-dark);
+      padding: 1rem 1.25rem;
+      color: var(--muted);
+    }
+    .footer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .footer-inner strong { color: var(--text); }
+    .footer-links { display: inline-flex; gap: 1rem; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--accent-soft); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand" title="Accueil TabStudio">TabStudio</a>
+      <nav class="topbar-nav">
+        <a href="index.html" title="Gammes"><i class="bi bi-music-note-list"></i></a>
+        <a href="progressions.html" title="Progressions"><i class="bi bi-grid-3x3"></i></a>
+        <a href="player.html" title="Lecteur alphaTab"><i class="bi bi-file-earmark-music"></i></a>
+        <a href="circle.html" title="Cercle des quintes"><i class="bi bi-circle"></i></a>
+        <a href="piano.html" title="Piano MIDI"><i class="bi bi-keyboard"></i></a>
+        <a href="tuner.html" class="is-active-page" title="Accordeur"><i class="bi bi-soundwave"></i></a>
+      </nav>
+      <div id="topbar-auth-group" class="topbar-auth-group"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="tuner-card">
+      <div class="tuner-header">
+        <h1 class="tuner-title"><i class="bi bi-soundwave"></i> Accordeur Guitare</h1>
+        <div class="mode-toggle">
+          <button type="button" id="mode-auto" class="mode-btn active">Auto</button>
+          <button type="button" id="mode-manual" class="mode-btn">Manuel</button>
+        </div>
+      </div>
+
+      <div id="note-display" class="note-display">—</div>
+      <div id="freq-display" class="note-sub">0.0 Hz</div>
+      <div id="status-pill" class="status-pill">Clique sur « Activer le micro »</div>
+
+      <div class="meter-wrap">
+        <div class="meter-track">
+          <div class="meter-center-zone"></div>
+          <div class="meter-center-line"></div>
+        </div>
+        <div id="meter-needle" class="meter-needle"></div>
+        <div class="meter-labels">
+          <span>-50¢ (grave)</span>
+          <span>0¢</span>
+          <span>+50¢ (aigu)</span>
+        </div>
+      </div>
+
+      <div class="strings-grid" id="strings-grid">
+        <button type="button" class="string-btn" data-index="0">
+          <span class="string-note">E2</span>
+          <span class="string-fr">Mi grave</span>
+          <span class="string-hz">82.4 Hz</span>
+        </button>
+        <button type="button" class="string-btn" data-index="1">
+          <span class="string-note">A2</span>
+          <span class="string-fr">La</span>
+          <span class="string-hz">110.0 Hz</span>
+        </button>
+        <button type="button" class="string-btn" data-index="2">
+          <span class="string-note">D3</span>
+          <span class="string-fr">Ré</span>
+          <span class="string-hz">146.8 Hz</span>
+        </button>
+        <button type="button" class="string-btn" data-index="3">
+          <span class="string-note">G3</span>
+          <span class="string-fr">Sol</span>
+          <span class="string-hz">196.0 Hz</span>
+        </button>
+        <button type="button" class="string-btn" data-index="4">
+          <span class="string-note">B3</span>
+          <span class="string-fr">Si</span>
+          <span class="string-hz">246.9 Hz</span>
+        </button>
+        <button type="button" class="string-btn" data-index="5">
+          <span class="string-note">E4</span>
+          <span class="string-fr">Mi aigu</span>
+          <span class="string-hz">329.6 Hz</span>
+        </button>
+      </div>
+
+      <button type="button" id="mic-btn" class="mic-btn">
+        <i class="bi bi-mic-fill"></i> <span>Activer le micro</span>
+      </button>
+      <div class="mic-hint">Astuce : clique sur une corde pour entendre sa note de référence.</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>TabStudio</strong> · Outils Guitare &amp; MIDI</span>
+      <nav class="footer-links">
+        <a href="index.html">Gammes</a>
+        <a href="progressions.html">Progressions</a>
+        <a href="player.html">alphaTab</a>
+        <a href="piano.html">Piano MIDI</a>
+        <a href="tuner.html">Accordeur</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const STRINGS = [
+      { note: 'E2', name: 'Mi grave', freq: 82.41 },
+      { note: 'A2', name: 'La', freq: 110.00 },
+      { note: 'D3', name: 'Ré', freq: 146.83 },
+      { note: 'G3', name: 'Sol', freq: 196.00 },
+      { note: 'B3', name: 'Si', freq: 246.94 },
+      { note: 'E4', name: 'Mi aigu', freq: 329.63 }
+    ];
+
+    let audioCtx = null;
+    let analyser = null;
+    let micStream = null;
+    let rafId = null;
+    let isRunning = false;
+    let isAuto = true;
+    let selectedIdx = 0;
+
+    const micBtn = document.getElementById('mic-btn');
+    const noteEl = document.getElementById('note-display');
+    const freqEl = document.getElementById('freq-display');
+    const statusEl = document.getElementById('status-pill');
+    const needleEl = document.getElementById('meter-needle');
+    const modeAutoBtn = document.getElementById('mode-auto');
+    const modeManualBtn = document.getElementById('mode-manual');
+    const stringBtns = document.querySelectorAll('.string-btn');
+
+    modeAutoBtn.addEventListener('click', () => {
+      isAuto = true;
+      modeAutoBtn.classList.add('active');
+      modeManualBtn.classList.remove('active');
+      updateStringHighlight(-1, false);
+    });
+    modeManualBtn.addEventListener('click', () => {
+      isAuto = false;
+      modeManualBtn.classList.add('active');
+      modeAutoBtn.classList.remove('active');
+      updateStringHighlight(selectedIdx, false);
+    });
+
+    function playReferenceTone(freq) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.001, now);
+      masterGain.gain.linearRampToValueAtTime(0.55, now + 0.02);
+      masterGain.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+
+      // Filtre passe-bas pour un timbre plus chaud type guitare
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(Math.min(freq * 6, 2800), now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 2, 400), now + 1.5);
+
+      // Fondamentale + harmonique d'octave (beaucoup plus audible sur les graves)
+      const osc1 = audioCtx.createOscillator();
+      osc1.type = 'sawtooth';
+      osc1.frequency.setValueAtTime(freq, now);
+
+      const osc2 = audioCtx.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      const g2 = audioCtx.createGain();
+      g2.gain.setValueAtTime(0.35, now);
+
+      osc1.connect(filter);
+      osc2.connect(g2);
+      g2.connect(filter);
+      filter.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 1.65);
+      osc2.stop(now + 1.65);
+    }
+
+    stringBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.index, 10);
+        selectedIdx = idx;
+        playReferenceTone(STRINGS[idx].freq);
+        if (!isAuto) {
+          updateStringHighlight(idx, false);
+          noteEl.textContent = STRINGS[idx].note;
+          freqEl.textContent = STRINGS[idx].freq.toFixed(1) + ' Hz (cible)';
+        }
+      });
+    });
+
+    function updateStringHighlight(activeIdx, inTune) {
+      stringBtns.forEach((btn, i) => {
+        btn.classList.toggle('active', i === activeIdx && !inTune);
+        btn.classList.toggle('in-tune', i === activeIdx && inTune);
+      });
+    }
+
+    function autoCorrelate(buf, sampleRate) {
+      const SIZE = buf.length;
+      let rms = 0;
+      for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+      rms = Math.sqrt(rms / SIZE);
+      if (rms < 0.012) return -1;
+
+      let r1 = 0, r2 = SIZE - 1;
+      const thres = 0.2;
+      for (let i = 0; i < SIZE / 2; i++) {
+        if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+      }
+      for (let i = 1; i < SIZE / 2; i++) {
+        if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+      }
+      buf = buf.slice(r1, r2);
+      const len = buf.length;
+      const c = new Float32Array(len);
+      for (let i = 0; i < len; i++) {
+        for (let j = 0; j < len - i; j++) {
+          c[i] += buf[j] * buf[j + i];
+        }
+      }
+      let d = 0;
+      while (d < len - 1 && c[d] > c[d + 1]) d++;
+      let maxval = -1, maxpos = -1;
+      for (let i = d; i < len; i++) {
+        if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+      }
+      if (maxpos <= 0) return -1;
+      let T0 = maxpos;
+      const x1 = c[T0 - 1] || 0, x2 = c[T0], x3 = c[T0 + 1] || 0;
+      const a = (x1 + x3 - 2 * x2) / 2;
+      const b = (x3 - x1) / 2;
+      if (a) T0 = T0 - b / (2 * a);
+      const freq = sampleRate / T0;
+      return (freq >= 60 && freq <= 450) ? freq : -1;
+    }
+
+    function findClosestString(freq) {
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      STRINGS.forEach((s, i) => {
+        const dist = Math.abs(1200 * Math.log2(freq / s.freq));
+        if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+      });
+      return bestIdx;
+    }
+
+    const buf = new Float32Array(2048);
+    function updatePitch() {
+      if (!isRunning) return;
+      analyser.getFloatTimeDomainData(buf);
+      const freq = autoCorrelate(buf, audioCtx.sampleRate);
+
+      if (freq > 0) {
+        const idx = isAuto ? findClosestString(freq) : selectedIdx;
+        const target = STRINGS[idx];
+        const cents = 1200 * Math.log2(freq / target.freq);
+        const clamped = Math.max(-50, Math.min(50, cents));
+        const pct = 50 + (clamped / 50) * 48;
+        const inTune = Math.abs(cents) <= 5;
+
+        noteEl.textContent = target.note;
+        noteEl.classList.toggle('in-tune', inTune);
+        freqEl.textContent = `${freq.toFixed(1)} Hz · cible ${target.freq.toFixed(1)} Hz (${cents >= 0 ? '+' : ''}${Math.round(cents)}¢)`;
+        needleEl.style.left = pct + '%';
+        needleEl.classList.toggle('in-tune', inTune);
+        updateStringHighlight(idx, inTune);
+
+        if (inTune) {
+          statusEl.textContent = 'Accordé !';
+          statusEl.className = 'status-pill ok';
+        } else if (cents < 0) {
+          statusEl.textContent = 'Trop grave — tends la corde ↑';
+          statusEl.className = 'status-pill low';
+        } else {
+          statusEl.textContent = 'Trop aigu — détends la corde ↓';
+          statusEl.className = 'status-pill high';
+        }
+      }
+      rafId = requestAnimationFrame(updatePitch);
+    }
+
+    micBtn.addEventListener('click', async () => {
+      if (isRunning) {
+        isRunning = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        if (micStream) micStream.getTracks().forEach(t => t.stop());
+        micBtn.classList.remove('running');
+        micBtn.innerHTML = '<i class="bi bi-mic-fill"></i> <span>Activer le micro</span>';
+        statusEl.textContent = 'Micro arrêté';
+        statusEl.className = 'status-pill';
+        return;
+      }
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const src = audioCtx.createMediaStreamSource(micStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 2048;
+        src.connect(analyser);
+        isRunning = true;
+        micBtn.classList.add('running');
+        micBtn.innerHTML = '<i class="bi bi-mic-mute-fill"></i> <span>Arrêter le micro</span>';
+        statusEl.textContent = 'Écoute en cours… joue une corde';
+        statusEl.className = 'status-pill';
+        updatePitch();
+      } catch (err) {
+        statusEl.textContent = 'Micro refusé ou indisponible.';
+        statusEl.className = 'status-pill high';
+      }
+    });
+  </script>
+  <script src="topbar-auth.js"></script>
+</body>
+</html>
