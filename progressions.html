@@ -18,7 +18,146 @@
     line-height: 1.2;
     margin: 0.2rem 0 0.4rem !important;
   }
-</style>
+
+
+  
+/* === TabStudio Progressions: High-contrast Dark Theme & Minimal SVG === */
+:root {
+  --pg-bg: #181a1f;
+  --pg-surface: #23262e;
+  --pg-surface-2: #2b2f38;
+  --pg-border: #363b47;
+  --pg-text: #e5e7eb;
+  --pg-muted: #9aa0ad;
+  --pg-accent: #4c8bf5;
+}
+
+body {
+  background: var(--pg-bg) !important;
+  color: var(--pg-text) !important;
+}
+
+.card, .chord-card, .history-card, .history-item, .progression-item,
+.panel, .box, aside .card, [class*="chord-box"], [class*="recent"] {
+  background: var(--pg-surface) !important;
+  border: 1px solid var(--pg-border) !important;
+  color: var(--pg-text) !important;
+}
+
+/* Force la visibilité du texte dans "Mes dernières progressions" et les cartes d'accords */
+.chord-card *, .history-item *, .progression-item *, aside *,
+.chord-name, .chord-title, .chord-sub, .chord-meta {
+  color: var(--pg-text) !important;
+}
+.chord-sub, .chord-meta, .muted, small {
+  color: var(--pg-muted) !important;
+}
+
+/* Diagrammes d'accords SVG/Canvas bien contrastés */
+.chord-card svg line, .chord-card svg path, .chord-card svg rect {
+  stroke: #cbd5e1 !important;
+}
+.chord-card svg circle {
+  fill: #4c8bf5 !important;
+  stroke: #ffffff !important;
+}
+.chord-card svg text {
+  fill: #e5e7eb !important;
+}
+
+/* Boutons minimalistes lisibles (métronome, générer, backtrack) */
+button, .btn, [class*="btn-"] {
+  background: var(--pg-surface-2) !important;
+  border: 1px solid var(--pg-border) !important;
+  color: var(--pg-text) !important;
+  font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+}
+button:hover, .btn:hover {
+  background: #343946 !important;
+  border-color: var(--pg-accent) !important;
+  color: #ffffff !important;
+}
+button svg, .btn svg {
+  width: 15px !important;
+  height: 15px !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  stroke-width: 1.75 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+/* Réaffiche le générateur de backing track s'il a été caché */
+#backing-track, #backtrack, .backing-track, .backtrack,
+[class*="backing"], [class*="backtrack"] {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: var(--pg-surface) !important;
+  border: 1px solid var(--pg-border) !important;
+  color: var(--pg-text) !important;
+}
+/* === end Progressions fix === */
+
+  
+script, #backing-track-engine { display: none !important; }
+
+/* === Fix cartes historique & blocs blancs progressions.html === */
+aside .card, .history-card, .history-list, [class*="recent"],
+[class*="history"], .history-card * {
+  background-color: #23262e !important;
+  color: #e5e7eb !important;
+}
+/* === end fix historique === */
+
+  
+/* === Force dark inner box in recent progressions === */
+[class*="recent"] textarea, [class*="recent"] input, [class*="recent"] pre,
+[class*="recent"] > div, [class*="history"] > div,
+aside .card > div, aside .card textarea {
+  background: #1b1e25 !important;
+  background-color: #1b1e25 !important;
+  color: #e5e7eb !important;
+  border-color: #363b47 !important;
+}
+/* === end recent dark box === */
+
+  
+/* === Fix sidebar & history-list dark surface === */
+aside.card.sidebar,
+aside.card.sidebar *,
+#history-list,
+#history-list * {
+  background-color: #23262e !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  color: #e5e7eb !important;
+}
+aside.card.sidebar {
+  border: 1px solid #363b47 !important;
+}
+#history-list:empty::before {
+  content: "Aucune progression enregistrée.";
+  color: #9aa0ad;
+  font-size: 12px;
+}
+/* === end sidebar fix === */
+
+  
+/* === TabStudio uniform global size (10px) === */
+html, body, button, select, input, textarea, label, nav, footer,
+.card, .toolbar, .controls-bar, .player-bar, .bottom-bar, [class*="tempo"] {
+  font-size: 10px !important;
+}
+/* === end uniform global size === */
+
+  </style>
   <style id="layout-960">
 /* === Layout global optimisé 960px === */
 main,
@@ -806,7 +945,7 @@ header, nav {
       if (metroTimer) {
         clearInterval(metroTimer);
         metroTimer = null;
-        e.target.innerHTML = '<i class="bi bi-play-fill"></i> Métronome';
+        e.target.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3l6 18H6L12 3z"/><path d="M12 13l5-5"/><path d="M8 18h8"/></svg><span>Métronome</span>';
         e.target.classList.remove("playing");
         return;
       }
@@ -890,6 +1029,219 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 </script>
 
+
+
+  <script src="src/components/account-bar.js" defer></script>
+
+  <footer class="tabstudio-footer">
+    <div class="tabstudio-footer-inner">
+      <span><strong>TabStudio</strong> &middot; Outils Guitare &amp; MIDI</span>
+      <div class="tabstudio-footer-links">
+        <a href="index.html">Gammes</a>
+        <a href="progressions.html">Progressions</a>
+        <a href="player.html">alphaTab</a>
+        <a href="piano.html">Piano MIDI</a>
+      </div>
+    </div>
+  </footer>
+
+<script id="account-bar-fallback-js">
+(function () {
+  function showLoginIcon() {
+    const bar = document.getElementById("account-bar");
+    if (!bar) return;
+    if (bar.children.length > 0 || bar.textContent.trim().length > 0) return;
+
+    bar.innerHTML =
+      '';
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      fetch("/api/me", { credentials: "same-origin" })
+        .then((res) => { if (!res.ok) showLoginIcon(); })
+        .catch(() => showLoginIcon());
+    }, 350);
+  });
+})();
+</script>
+
+
+<script id="topbar-auth-icons-js">
+(function () {
+  function getToken() {
+    return localStorage.getItem('tabstudio_token') || localStorage.getItem('token') || '';
+  }
+  function getUsername() {
+    return localStorage.getItem('tabstudio_user') || localStorage.getItem('username') || '';
+  }
+
+  function findOldLoginEl(header) {
+    // 1. Par ID / classe classiques
+    let el = header.querySelector(
+      '#btn-topbar-login, .login-btn, .auth-btn, a[href*="profile.html"], a[href*="login"]'
+    );
+    if (el) return el;
+
+    // 2. Sinon, cherche le dernier lien/bouton contenant l'icône bi-box-arrow-in-right ou un SVG de login
+    const candidates = Array.from(header.querySelectorAll('a, button'));
+    for (let i = candidates.length - 1; i >= 0; i--) {
+      const c = candidates[i];
+      if (c.closest('#topbar-auth-group')) continue;
+      if (
+        c.querySelector('.bi-box-arrow-in-right') ||
+        (c.getAttribute('title') || '').toLowerCase().includes('connect') ||
+        (c.getAttribute('aria-label') || '').toLowerCase().includes('connect')
+      ) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+  function renderAuthIcons() {
+    const header = document.querySelector('header, nav, .topbar');
+    if (!header) return;
+
+    const oldLogin = findOldLoginEl(header);
+    let group = document.getElementById('topbar-auth-group');
+
+    if (!group) {
+      group = document.createElement('div');
+      group.id = 'topbar-auth-group';
+      group.className = 'topbar-auth-group';
+
+      if (oldLogin && oldLogin.parentElement) {
+        // REMPLACE l'ancien bouton exactement à sa place
+        oldLogin.parentElement.insertBefore(group, oldLogin);
+        oldLogin.remove();
+      } else {
+        const inner = header.querySelector('.topbar-inner, .nav-inner, .container') || header;
+        inner.appendChild(group);
+      }
+    } else if (oldLogin) {
+      oldLogin.remove();
+    }
+
+    const token = getToken();
+    const user = getUsername() || (document.body.textContent.includes('Bonjour, moussa') ? 'moussa' : '');
+    const isAdmin = (user.toLowerCase() === 'moussa');
+
+    if (!token) {
+      group.innerHTML = `
+        <a href="login.html" class="topbar-auth-btn" title="Se connecter" aria-label="Se connecter">
+          <i class="bi bi-box-arrow-in-right"></i>
+        </a>`;
+    } else {
+      group.innerHTML = `
+        <a href="uploads.html" class="topbar-auth-btn" title="Mon profil / Mes partitions" aria-label="Mes partitions">
+          <i class="bi bi-person-circle"></i>
+        </a>
+        <a href="profile.html#edit" class="topbar-auth-btn" title="Modifier mon profil" aria-label="Modifier mon profil">
+          <i class="bi bi-pencil-square"></i>
+        </a>
+        ${isAdmin ? `
+        <a href="users.html" class="topbar-auth-btn" title="Gestion des utilisateurs" aria-label="Gestion des utilisateurs">
+          <i class="bi bi-people"></i>
+        </a>` : ''}
+        <button type="button" class="topbar-auth-btn logout" id="topbar-logout-btn" title="Se déconnecter" aria-label="Se déconnecter">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>`;
+
+      const outBtn = document.getElementById('topbar-logout-btn');
+      if (outBtn) {
+        outBtn.onclick = async () => {
+          try {
+            await fetch('/api/logout', {
+              method: 'POST',
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+          } catch (e) {}
+          localStorage.removeItem('tabstudio_token');
+          localStorage.removeItem('token');
+          localStorage.removeItem('tabstudio_user');
+          localStorage.removeItem('username');
+          window.location.href = 'login.html';
+        };
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', renderAuthIcons);
+})();
+</script>
+
+<script id="topbar-active-icon-js">
+(function () {
+  function markActiveTopbarLink() {
+    const currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const currentHash = (window.location.hash || '').toLowerCase();
+
+    document.querySelectorAll('header a, .topbar a').forEach(a => {
+      const href = (a.getAttribute('href') || '').toLowerCase();
+      if (!href || href.startsWith('#')) return;
+
+      const [filePart, hashPart] = href.split('#');
+      const targetFile = (filePart.split('/').pop() || 'index.html');
+
+      let isActive = false;
+      if (targetFile === currentFile) {
+        if (hashPart) {
+          isActive = (currentHash === '#' + hashPart);
+        } else {
+          isActive = !currentHash || currentFile !== 'profile.html';
+        }
+      }
+
+      a.classList.toggle('is-active-page', isActive);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    markActiveTopbarLink();
+    // Relance après la génération dynamique des icônes auth à droite
+    setTimeout(markActiveTopbarLink, 100);
+  });
+  window.addEventListener('hashchange', markActiveTopbarLink);
+})();
+</script>
+  <script src="topbar-auth.js"></script>
+
+
+<!-- TabStudio Progressions minimal SVG icons -->
+<script>
+(function () {
+  const ICONS = {
+    metronome: '<svg viewBox="0 0 24 24"><path d="M12 3l6 18H6L12 3z"/><path d="M12 13l5-5"/><path d="M8 18h8"/></svg>',
+    generate:  '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
+    play:      '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+    stop:      '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>'
+  };
+
+  function patchIcons() {
+    document.querySelectorAll('button').forEach(btn => {
+      const txt = (btn.textContent || '').trim();
+      const lower = txt.toLowerCase();
+      if (btn.dataset.svgPatched) return;
+      if (lower.includes('métronome') || lower.includes('metronome')) {
+        btn.innerHTML = ICONS.metronome + '<span>Métronome</span>';
+        btn.dataset.svgPatched = '1';
+      } else if (lower.includes('générer') || lower.includes('generer')) {
+        btn.innerHTML = ICONS.generate + '<span>' + txt.replace(/^[^\wÀ-ÿ]+/, '').trim() + '</span>';
+        btn.dataset.svgPatched = '1';
+      } else if (lower === 'play' || lower.includes('lire')) {
+        btn.innerHTML = ICONS.play + '<span>Lire</span>';
+        btn.dataset.svgPatched = '1';
+      } else if (lower === 'stop' || lower.includes('arrêter') || lower.includes('arreter')) {
+        btn.innerHTML = ICONS.stop + '<span>Stop</span>';
+        btn.dataset.svgPatched = '1';
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => setTimeout(patchIcons, 80));
+})();
+</script>
 <script id="backing-track-engine">
 (function () {
   let btCtx = null;
@@ -1098,181 +1450,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 })();
 </script>
-
-  <script src="src/components/account-bar.js" defer></script>
-
-  <footer class="tabstudio-footer">
-    <div class="tabstudio-footer-inner">
-      <span><strong>TabStudio</strong> &middot; Outils Guitare &amp; MIDI</span>
-      <div class="tabstudio-footer-links">
-        <a href="index.html">Gammes</a>
-        <a href="progressions.html">Progressions</a>
-        <a href="player.html">alphaTab</a>
-        <a href="piano.html">Piano MIDI</a>
-      </div>
-    </div>
-  </footer>
-
-<script id="account-bar-fallback-js">
-(function () {
-  function showLoginIcon() {
-    const bar = document.getElementById("account-bar");
-    if (!bar) return;
-    if (bar.children.length > 0 || bar.textContent.trim().length > 0) return;
-
-    bar.innerHTML =
-      '';
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    setTimeout(() => {
-      fetch("/api/me", { credentials: "same-origin" })
-        .then((res) => { if (!res.ok) showLoginIcon(); })
-        .catch(() => showLoginIcon());
-    }, 350);
-  });
-})();
-</script>
-
-
-<script id="topbar-auth-icons-js">
-(function () {
-  function getToken() {
-    return localStorage.getItem('tabstudio_token') || localStorage.getItem('token') || '';
-  }
-  function getUsername() {
-    return localStorage.getItem('tabstudio_user') || localStorage.getItem('username') || '';
-  }
-
-  function findOldLoginEl(header) {
-    // 1. Par ID / classe classiques
-    let el = header.querySelector(
-      '#btn-topbar-login, .login-btn, .auth-btn, a[href*="profile.html"], a[href*="login"]'
-    );
-    if (el) return el;
-
-    // 2. Sinon, cherche le dernier lien/bouton contenant l'icône bi-box-arrow-in-right ou un SVG de login
-    const candidates = Array.from(header.querySelectorAll('a, button'));
-    for (let i = candidates.length - 1; i >= 0; i--) {
-      const c = candidates[i];
-      if (c.closest('#topbar-auth-group')) continue;
-      if (
-        c.querySelector('.bi-box-arrow-in-right') ||
-        (c.getAttribute('title') || '').toLowerCase().includes('connect') ||
-        (c.getAttribute('aria-label') || '').toLowerCase().includes('connect')
-      ) {
-        return c;
-      }
-    }
-    return null;
-  }
-
-  function renderAuthIcons() {
-    const header = document.querySelector('header, nav, .topbar');
-    if (!header) return;
-
-    const oldLogin = findOldLoginEl(header);
-    let group = document.getElementById('topbar-auth-group');
-
-    if (!group) {
-      group = document.createElement('div');
-      group.id = 'topbar-auth-group';
-      group.className = 'topbar-auth-group';
-
-      if (oldLogin && oldLogin.parentElement) {
-        // REMPLACE l'ancien bouton exactement à sa place
-        oldLogin.parentElement.insertBefore(group, oldLogin);
-        oldLogin.remove();
-      } else {
-        const inner = header.querySelector('.topbar-inner, .nav-inner, .container') || header;
-        inner.appendChild(group);
-      }
-    } else if (oldLogin) {
-      oldLogin.remove();
-    }
-
-    const token = getToken();
-    const user = getUsername() || (document.body.textContent.includes('Bonjour, moussa') ? 'moussa' : '');
-    const isAdmin = (user.toLowerCase() === 'moussa');
-
-    if (!token) {
-      group.innerHTML = `
-        <a href="login.html" class="topbar-auth-btn" title="Se connecter" aria-label="Se connecter">
-          <i class="bi bi-box-arrow-in-right"></i>
-        </a>`;
-    } else {
-      group.innerHTML = `
-        <a href="uploads.html" class="topbar-auth-btn" title="Mon profil / Mes partitions" aria-label="Mes partitions">
-          <i class="bi bi-person-circle"></i>
-        </a>
-        <a href="profile.html#edit" class="topbar-auth-btn" title="Modifier mon profil" aria-label="Modifier mon profil">
-          <i class="bi bi-pencil-square"></i>
-        </a>
-        ${isAdmin ? `
-        <a href="users.html" class="topbar-auth-btn" title="Gestion des utilisateurs" aria-label="Gestion des utilisateurs">
-          <i class="bi bi-people"></i>
-        </a>` : ''}
-        <button type="button" class="topbar-auth-btn logout" id="topbar-logout-btn" title="Se déconnecter" aria-label="Se déconnecter">
-          <i class="bi bi-box-arrow-right"></i>
-        </button>`;
-
-      const outBtn = document.getElementById('topbar-logout-btn');
-      if (outBtn) {
-        outBtn.onclick = async () => {
-          try {
-            await fetch('/api/logout', {
-              method: 'POST',
-              headers: { 'Authorization': 'Bearer ' + token }
-            });
-          } catch (e) {}
-          localStorage.removeItem('tabstudio_token');
-          localStorage.removeItem('token');
-          localStorage.removeItem('tabstudio_user');
-          localStorage.removeItem('username');
-          window.location.href = 'login.html';
-        };
-      }
-    }
-  }
-
-  document.addEventListener('DOMContentLoaded', renderAuthIcons);
-})();
-</script>
-
-<script id="topbar-active-icon-js">
-(function () {
-  function markActiveTopbarLink() {
-    const currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    const currentHash = (window.location.hash || '').toLowerCase();
-
-    document.querySelectorAll('header a, .topbar a').forEach(a => {
-      const href = (a.getAttribute('href') || '').toLowerCase();
-      if (!href || href.startsWith('#')) return;
-
-      const [filePart, hashPart] = href.split('#');
-      const targetFile = (filePart.split('/').pop() || 'index.html');
-
-      let isActive = false;
-      if (targetFile === currentFile) {
-        if (hashPart) {
-          isActive = (currentHash === '#' + hashPart);
-        } else {
-          isActive = !currentHash || currentFile !== 'profile.html';
-        }
-      }
-
-      a.classList.toggle('is-active-page', isActive);
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    markActiveTopbarLink();
-    // Relance après la génération dynamique des icônes auth à droite
-    setTimeout(markActiveTopbarLink, 100);
-  });
-  window.addEventListener('hashchange', markActiveTopbarLink);
-})();
-</script>
-  <script src="topbar-auth.js"></script>
 </body>
 </html>

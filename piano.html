@@ -25,6 +25,44 @@
       background: #020617;
     }
     #track-info { font-size: 0.85rem; color: #94a3b8; margin-left: auto; }
+  
+/* Responsive Neothesia sur mobile */
+@media (max-width: 768px) {
+  .piano-stage, .neothesia-wrap, .visualizer-wrap, .stage, main {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  canvas#piano-canvas, canvas#visualizer, canvas.piano-canvas, main canvas {
+    width: 100% !important;
+    max-height: 54vh !important;
+    height: auto !important;
+    display: block !important;
+  }
+  .piano-keys, .keyboard, .keys-wrap, .keybed {
+    max-height: 84px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .midi-status, .waiting-badge, .key-hint, .overlay-status, [class*="status-overlay"] {
+    font-size: 11px !important;
+    padding: 0.35rem 0.65rem !important;
+    bottom: 92px !important;
+    pointer-events: none !important;
+  }
+  .controls-row, .transport, .toolbar, .player-controls {
+    flex-wrap: wrap !important;
+    gap: 0.45rem !important;
+  }
+}
+
+  
+/* === TabStudio uniform global size (10px) === */
+html, body, button, select, input, textarea, label, nav, footer,
+.card, .toolbar, .controls-bar, .player-bar, .bottom-bar, [class*="tempo"] {
+  font-size: 10px !important;
+}
+/* === end uniform global size === */
+
   </style>
 
   <style id="layout-960">

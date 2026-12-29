@@ -8,6 +8,77 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="./src/styles/app.css" />
   <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/alphaTab.js"></script>
+<!-- TabStudio mobile AlphaTabApi constructor hook -->
+<script>
+(function () {
+  if (window.innerWidth > 768 || !window.alphaTab || !window.alphaTab.AlphaTabApi) return;
+  if (window.alphaTab.AlphaTabApi._tsHooked) return;
+
+  const GUITAR_RE = /(guitar|guitare|gtr|acoustic|electric|elec|strat|les paul|tele)/i;
+  const EXCLUDE_RE = /(drum|drums|perc|bass|vocal|vox|choir|sax|piano|keys|synth|org)/i;
+  const OrigApi = window.alphaTab.AlphaTabApi;
+
+  function showMobileNotice(msg) {
+    let el = document.getElementById('mobile-guitar-notice');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'mobile-guitar-notice';
+      el.style.cssText = 'margin:0.75rem 0;padding:0.85rem 1rem;border-radius:10px;background:rgba(236,72,153,0.16);border:1px solid rgba(236,72,153,0.5);color:#fbcfe8;font-size:13px;text-align:center;';
+      const host = document.querySelector('.at-wrap, .at-viewport, #alphatab, main') || document.body;
+      host.prepend(el);
+    }
+    el.textContent = msg;
+  }
+
+  function applySettings(api) {
+    try {
+      api.settings.display.barsPerRow = 4;
+      api.settings.display.scale = 0.85;
+      if (window.alphaTab.StaveProfile) {
+        api.settings.display.staveProfile = window.alphaTab.StaveProfile.Tab;
+      }
+      if (window.alphaTab.TabRhythmMode) {
+        api.settings.notation.rhythmMode = window.alphaTab.TabRhythmMode.Hidden;
+      }
+      api.settings.notation.elements.guitarTuning = false;
+      api.settings.notation.elements.chordDiagrams = false;
+      api.updateSettings();
+    } catch (_) {}
+  }
+
+  function HookedApi(el, settings) {
+    const api = new OrigApi(el, settings);
+    window.__atApi = api;
+    applySettings(api);
+    if (api.scoreLoaded && api.scoreLoaded.on) {
+      api.scoreLoaded.on(score => {
+        applySettings(api);
+        const tracks = (score && score.tracks || []).filter(t => {
+          const name = (t.name || '').trim();
+          return GUITAR_RE.test(name) && !EXCLUDE_RE.test(name);
+        });
+        if (!tracks.length) {
+          showMobileNotice('Aucune piste guitare détectée — partition ignorée sur mobile.');
+          api.renderTracks([]);
+        const atHost = document.querySelector('.at-wrap, .at-viewport, #alphatab, .at-surface');
+        if (atHost) atHost.style.display = 'none';
+        } else {
+          const notice = document.getElementById('mobile-guitar-notice');
+          if (notice) notice.remove();
+        const atHost = document.querySelector('.at-wrap, .at-viewport, #alphatab, .at-surface');
+        if (atHost) atHost.style.display = '';
+          api.renderTracks([tracks[0]]);
+        }
+      });
+    }
+    return api;
+  }
+  HookedApi.prototype = OrigApi.prototype;
+  HookedApi._tsHooked = true;
+  window.alphaTab.AlphaTabApi = HookedApi;
+})();
+</script>
+
   <style>
     body { background: #e8edf3 !important; }
 
@@ -311,7 +382,293 @@
 #track-select { display: none !important; }
 
 
-</style>
+
+/* Fix rendu alphaTab sur mobile (paroles & barre de transport) */
+@media (max-width: 768px) {
+  .at-surface, .at-viewport, [class*="at-"] text, .alphaTab text {
+    font-size: 10px !important;
+  }
+  .transport-bar, .player-bar, .at-controls, .controls-bar {
+    position: relative !important;
+    top: auto !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    margin-bottom: 0.75rem !important;
+    z-index: 2 !important;
+  }
+}
+
+  
+/* Fix tablatures & accords alphaTab sur mobile */
+@media (max-width: 768px) {
+  .at-wrap, .at-viewport, .alphaTab, #alphatab, [id*="alphatab"] {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100% !important;
+  }
+  .at-surface > svg, .at-viewport svg {
+    min-width: 640px !important;
+    height: auto !important;
+  }
+  .transport-bar, .player-bar, .at-controls, .controls-bar, .tempo-bar {
+    position: static !important;
+    margin: 0 0 0.75rem 0 !important;
+    width: 100% !important;
+    z-index: 1 !important;
+  }
+}
+
+  
+/* Fix contrôles lecteur alphaTab sur mobile */
+@media (max-width: 768px) {
+  .tempo-controls, .tempo-bar, .floating-controls, .at-transport,
+  [class*="tempo"], [class*="floating"] {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    float: none !important;
+    z-index: 1 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    margin: 0.5rem 0 !important;
+  }
+  .track-badge, .part-badge, [class*="badge"] {
+    max-width: 160px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .transport-controls, .playback-controls {
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+  }
+}
+
+  
+/* === TabStudio mobile player fix v2 === */
+@media (max-width: 768px) {
+  body, main, .player-page, .container {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+  /* Décolle et empile proprement la barre Moderato + piste */
+  .tempo-bar, .tempo-controls, .floating-controls, .at-transport,
+  .transport-bar, .player-toolbar, [class*="tempo"], [class*="floating"] {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0.45rem !important;
+    margin: 0.5rem 0 !important;
+    z-index: 1 !important;
+  }
+  /* Sélecteur d'instrument / pistes visible et scrollable */
+  .track-selector, .tracks-bar, .instrument-select, .track-picker,
+  select[id*="track"], select[class*="track"], .track-list {
+    position: static !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  /* Zone alphaTab : scroll horizontal fluide plutôt que superposition */
+  .at-wrap, .at-viewport, .alphaTab, #alphatab, [id*="alphatab"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .at-surface > svg, .at-viewport svg {
+    min-width: 720px !important;
+    height: auto !important;
+  }
+}
+/* === end v2 === */
+  
+/* === Mobile tab-only & hide lyrics/chords === */
+@media (max-width: 768px) {
+  .at-chord-diagrams, .chord-diagrams, [class*="chord"],
+  .at-lyrics, .lyrics-line, [class*="lyric"] {
+    display: none !important;
+  }
+  #mobile-guitar-notice {
+    display: block;
+    margin: 0.75rem 0;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    background: rgba(236, 72, 153, 0.14);
+    border: 1px solid rgba(236, 72, 153, 0.45);
+    color: #fbcfe8;
+    font-size: 13px;
+    text-align: center;
+  }
+}
+@media (min-width: 769px) {
+  #mobile-guitar-notice { display: none !important; }
+}
+/* === end mobile tab-only === */
+  
+@media (max-width: 768px) {
+  .tempo-bar, .tempo-controls, .floating-controls, .tempo-box,
+  [class*="tempo"], .player-header-row, .file-bar {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0.35rem 0 !important;
+    z-index: 1 !important;
+  }
+}
+
+  
+/* === TabStudio MuseScore Theme & Minimal SVG Controls === */
+:root {
+  --ms-bg: #181a1f;
+  --ms-surface: #23262e;
+  --ms-surface-2: #2b2f38;
+  --ms-border: #363b47;
+  --ms-text: #d7dae0;
+  --ms-muted: #9aa0ad;
+  --ms-accent: #4c8bf5;
+  --ms-accent-hover: #6aa0fa;
+}
+
+.player-controls, .transport-bar, .controls-bar, .bottom-bar,
+.playback-controls, .player-bar, .file-bar, footer + *, [class*="control"] {
+  font-size: 11px !important;
+}
+
+/* Thème MuseScore sur le conteneur de la barre inférieure et du lecteur */
+body {
+  background: var(--ms-bg) !important;
+  color: var(--ms-text) !important;
+}
+
+.bottom-bar, .player-bar, .transport-bar, .controls-bar, .toolbar,
+.tempo-bar, .tempo-controls, [class*="tempo"] {
+  background: var(--ms-surface) !important;
+  border-color: var(--ms-border) !important;
+  color: var(--ms-text) !important;
+  font-size: 11px !important;
+}
+
+.bottom-bar select, .player-bar select, #track-select,
+select[id*="file"], select[id*="score"] {
+  background: var(--ms-surface-2) !important;
+  border: 1px solid var(--ms-border) !important;
+  color: var(--ms-text) !important;
+  font-size: 11px !important;
+  padding: 4px 8px !important;
+  border-radius: 6px !important;
+}
+
+/* Boutons SVG minimalistes (remplace les gros fonds vert/rouge/bleu) */
+#btn-play, #btn-pause, #btn-stop, #btn-loop, #btn-download, #btn-restart,
+#play-btn, #stop-btn, #loop-btn, #download-btn, #tracks-btn,
+button[title*="Lire"], button[title*="Pause"], button[title*="Stop"],
+button[title*="Boucle"], button[title*="Télécharger"], button[title*="Pistes"] {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--ms-text) !important;
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 11px !important;
+  box-shadow: none !important;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+
+#btn-play:hover, #btn-pause:hover, #btn-stop:hover, #btn-loop:hover,
+#btn-download:hover, #btn-restart:hover, #play-btn:hover, #stop-btn:hover,
+#loop-btn:hover, #download-btn:hover, #tracks-btn:hover {
+  background: var(--ms-surface-2) !important;
+  border-color: var(--ms-border) !important;
+  color: var(--ms-accent-hover) !important;
+}
+
+#btn-play.active, #btn-loop.active, #loop-btn.active {
+  color: var(--ms-accent) !important;
+  background: rgba(76, 139, 245, 0.14) !important;
+  border-color: rgba(76, 139, 245, 0.35) !important;
+}
+
+#btn-play svg, #btn-stop svg, #btn-loop svg, #btn-download svg,
+#btn-restart svg, #play-btn svg, #stop-btn svg, #loop-btn svg, #download-btn svg {
+  width: 15px !important;
+  height: 15px !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  stroke-width: 1.75 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+/* === end MuseScore Theme === */
+
+  
+/* === Remove padding/backdrop behind transport buttons === */
+.transport-controls, .playback-controls, .controls-bar, .player-controls,
+.transport-controls > *, .playback-controls > *, .controls-bar > *,
+#btn-restart, #btn-play, #btn-pause, #btn-stop, #btn-loop, #btn-download,
+#play-btn, #stop-btn, #loop-btn, #download-btn, #tracks-btn {
+  padding: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+#btn-restart, #btn-play, #btn-pause, #btn-stop, #btn-loop, #btn-download,
+#play-btn, #stop-btn, #loop-btn, #download-btn, #tracks-btn {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  margin: 0 2px !important;
+}
+#btn-restart:hover, #btn-play:hover, #btn-pause:hover, #btn-stop:hover,
+#btn-loop:hover, #btn-download:hover, #tracks-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+/* === end no-pad === */
+
+  
+/* === TabStudio ultra-compact fonts (10px UI + alphaTab scale) === */
+body, button, select, input, label, footer, nav,
+.player-controls, .transport-bar, .controls-bar, .bottom-bar,
+.playback-controls, .player-bar, .file-bar, .tempo-bar, .tempo-controls,
+[class*="tempo"], [class*="control"], #track-select, select[id*="file"], select[id*="score"] {
+  font-size: 10px !important;
+}
+footer, footer * {
+  font-size: 10px !important;
+}
+/* === end ultra-compact fonts === */
+
+  
+/* === TabStudio uniform global size (10px) === */
+html, body, button, select, input, textarea, label, nav, footer,
+.card, .toolbar, .controls-bar, .player-bar, .bottom-bar, [class*="tempo"] {
+  font-size: 10px !important;
+}
+/* === end uniform global size === */
+
+  </style>
 
 
 <style id="alphatab-note-highlight">
@@ -919,15 +1276,13 @@ header, nav {
 
   <script>
     const container = document.getElementById("alphaTab");
-    const api = new alphaTab.AlphaTabApi(container, {
+    const api = window.__atApi = new alphaTab.AlphaTabApi(container, {
       core: {
         engine: "svg",
         logLevel: 1
       },
       display: {
-        scale: 1.0,
-        stretchForce: 1.0,
-        barsPerRow: 4,
+        scale: window.innerWidth <= 768 ? 0.85 : 1.0, stretchForce: 1.0, barsPerRow: 4,
           justifyLastSystem: true,
         layoutMode: alphaTab.LayoutMode.Page
       },
@@ -1108,6 +1463,41 @@ header, nav {
     }
 
     api.scoreLoaded.on((score) => {
+    if (window.innerWidth <= 768 && Array.isArray(score.tracks)) {
+      const GUITAR_RE = /(guitar|guitare|gtr|clean|acoustic|electric|elec|strat|les paul|tele)/i;
+      const EXCLUDE_RE = /(drum|drums|perc|bass|vocal|vox|choir|sax|piano|keys|synth|org|tambourine)/i;
+      const gTracks = score.tracks.filter(t => {
+        const n = (t.name || '').trim();
+        return GUITAR_RE.test(n) && !EXCLUDE_RE.test(n);
+      });
+      const atHost = document.querySelector('.at-wrap, .at-viewport, #alphatab, .at-surface');
+      if (atHost) atHost.style.display = '';
+      if (gTracks.length && !api._tsMobileRendering) {
+        const chosen = gTracks[0];
+        const currentTracks = api.tracks || [];
+        const alreadySingleGuitar = currentTracks.length === 1 && currentTracks[0] === chosen;
+        if (!alreadySingleGuitar) {
+          api._tsMobileRendering = true;
+          const trackSelect = document.getElementById('track-select');
+          if (trackSelect) {
+            const idx = score.tracks.indexOf(chosen);
+            if (idx >= 0) trackSelect.value = String(idx);
+          }
+          try {
+            if (api.settings && api.settings.display) {
+              api.settings.display.barsPerRow = 4;
+              if (window.alphaTab && window.alphaTab.StaveProfile) {
+                api.settings.display.staveProfile = window.alphaTab.StaveProfile.Tab;
+              }
+              if (typeof api.updateSettings === 'function') api.updateSettings();
+            }
+            api.renderTracks([chosen]);
+          } finally {
+            setTimeout(() => { api._tsMobileRendering = false; }, 300);
+          }
+        }
+      }
+    }
       const playable = score.tracks
         .map((track, idx) => ({ track, idx }))
         .filter(({ track }) => trackHasNotes(track));
@@ -1697,5 +2087,410 @@ document.addEventListener("DOMContentLoaded", async () => {
 })();
 </script>
   <script src="topbar-auth.js"></script>
+
+<!-- TabStudio mobile alphaTab scale helper -->
+<script>
+(function () {
+  function applyMobileTabScale() {
+    if (window.innerWidth > 768) return;
+    const api = window.alphaTabApi || window.atApi || window.api;
+    if (api && api.settings && api.settings.display) {
+      const targetScale = 0.72;
+      if (api.settings.display.scale !== targetScale) {
+        api.settings.display.scale = targetScale;
+        if (typeof api.updateSettings === 'function') api.updateSettings();
+        if (typeof api.render === 'function') api.render();
+      }
+    }
+  }
+  window.addEventListener('resize', () => setTimeout(applyMobileTabScale, 200));
+  document.addEventListener('DOMContentLoaded', () => setTimeout(applyMobileTabScale, 600));
+})();
+</script>
+
+<!-- TabStudio mobile guitar-only & tab filter -->
+<script>
+(function () {
+  const GUITAR_RE = /(guitar|guitare|gtr|acoustic|electric|elec|strat|les paul|tele)/i;
+  const EXCLUDE_RE = /(drum|drums|perc|bass|vocal|vox|choir|sax|piano|keys|synth|org)/i;
+
+  function getApi() {
+    return window.alphaTabApi || window.atApi || window.api || null;
+  }
+
+  function setNotice(msg) {
+    let el = document.getElementById('mobile-guitar-notice');
+    if (!msg) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'mobile-guitar-notice';
+      const host = document.querySelector('.at-wrap, .at-viewport, #alphatab, main') || document.body;
+      host.prepend(el);
+    }
+    el.textContent = msg;
+  }
+
+  function applyMobileTabMode(score) {
+    if (window.innerWidth > 768) {
+      setNotice('');
+      return;
+    }
+    const api = getApi();
+    if (!api || !score || !Array.isArray(score.tracks)) return;
+
+    // 1. Force 1 mesure par ligne + Tablature uniquement (masque la portée solfège)
+    if (api.settings && api.settings.display) {
+      api.settings.display.barsPerRow = 4;
+      if (window.alphaTab && window.alphaTab.StaveProfile) {
+        api.settings.display.staveProfile = window.alphaTab.StaveProfile.Tab;
+      }
+      api.settings.display.scale = 0.85;
+    }
+    if (api.settings && api.settings.notation) {
+      api.settings.notation.elements = api.settings.notation.elements || {};
+      api.settings.notation.elements.guitarTuning = false;
+      api.settings.notation.elements.chordDiagrams = false;
+      if (window.alphaTab && window.alphaTab.TabRhythmMode) {
+        api.settings.notation.rhythmMode = window.alphaTab.TabRhythmMode.Hidden;
+      }
+    }
+    if (typeof api.updateSettings === 'function') api.updateSettings();
+
+    // 2. Ne garde que la première piste guitare
+    const guitarTracks = score.tracks.filter(t => {
+      const name = (t.name || '').trim();
+      return GUITAR_RE.test(name) && !EXCLUDE_RE.test(name);
+    });
+
+    if (guitarTracks.length === 0) {
+      setNotice('Aucune piste guitare détectée — partition ignorée sur mobile.');
+      if (typeof api.renderTracks === 'function') api.renderTracks([]);
+      return;
+    }
+
+    setNotice('');
+    if (typeof api.renderTracks === 'function') {
+      api.renderTracks([guitarTracks[0]]);
+    }
+  }
+
+  function hookAlphaTab() {
+    const api = getApi();
+    if (!api || !api.scoreLoaded || api._mobileTabOnlyHooked) return false;
+    api._mobileTabOnlyHooked = true;
+    api.scoreLoaded.on(score => applyMobileTabMode(score));
+    if (api.score) applyMobileTabMode(api.score);
+    return true;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      if (hookAlphaTab() || tries > 30) clearInterval(timer);
+    }, 250);
+  });
+})();
+</script>
+
+<!-- TabStudio MuseScore SVG icons & Restart button -->
+<script>
+(function () {
+  const ICONS = {
+    restart: '<svg viewBox="0 0 24 24"><path d="M5 5v14"/><path d="M19 5L9 12l10 7V5z"/></svg>',
+    play:    '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+    pause:   '<svg viewBox="0 0 24 24"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg>',
+    stop:    '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>',
+    loop:    '<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+    dl:      '<svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>'
+  };
+
+  function getApi() {
+    return window.__atApi || window.alphaTabApi || window.atApi || (typeof api !== 'undefined' ? api : null);
+  }
+
+  function applyMinimalControls() {
+    const playBtn = document.querySelector('#btn-play, #play-btn, button[title*="Lire"], button[title*="Pause"]');
+    const stopBtn = document.querySelector('#btn-stop, #stop-btn, button[title*="Stop"]');
+    const loopBtn = document.querySelector('#btn-loop, #loop-btn, button[title*="Boucle"]');
+    const dlBtn   = document.querySelector('#btn-download, #download-btn, button[title*="Télécharger"]');
+
+    if (stopBtn) stopBtn.innerHTML = ICONS.stop;
+    if (loopBtn) loopBtn.innerHTML = ICONS.loop;
+    if (dlBtn)   dlBtn.innerHTML   = ICONS.dl;
+
+    if (playBtn && !document.getElementById('btn-restart')) {
+      const restartBtn = document.createElement('button');
+      restartBtn.id = 'btn-restart';
+      restartBtn.type = 'button';
+      restartBtn.title = 'Recommencer depuis le début';
+      restartBtn.innerHTML = ICONS.restart;
+      restartBtn.addEventListener('click', () => {
+        const a = getApi();
+        if (!a) return;
+        try {
+          if (typeof a.stop === 'function') a.stop();
+          a.tickPosition = 0;
+          if (typeof a.play === 'function') a.play();
+        } catch (e) {}
+      });
+      playBtn.parentNode.insertBefore(restartBtn, playBtn);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => setTimeout(applyMinimalControls, 150));
+})();
+</script>
+
+<!-- TabStudio alphaTab compact font sizes -->
+<script>
+(function () {
+  function tuneAlphaTabFonts() {
+    const a = window.__atApi || window.alphaTabApi || window.atApi || (typeof api !== 'undefined' ? api : null);
+    if (!a || !a.settings || !a.settings.notation || a._tsCompactFonts) return;
+    a._tsCompactFonts = true;
+    try {
+      const r = a.settings.notation.resources;
+      if (r) {
+        if (r.titleFont) r.titleFont.size = 16;
+        if (r.subTitleFont) r.subTitleFont.size = 12;
+        if (r.artistFont) r.artistFont.size = 11;
+        if (r.transcriberFont) r.transcriberFont.size = 9;
+        if (r.chordFont) r.chordFont.size = 9;
+        if (r.markerFont) r.markerFont.size = 9;
+        if (r.effectFont) r.effectFont.size = 8;
+        if (typeof a.updateSettings === 'function') a.updateSettings();
+        if (a.score && typeof a.render === 'function') a.render();
+      }
+    } catch (_) {}
+  }
+  document.addEventListener('DOMContentLoaded', () => setTimeout(tuneAlphaTabFonts, 400));
+})();
+</script>
+
+<!-- TabStudio uniform alphaTab scale & fonts -->
+<script>
+(function () {
+  const TARGET_SCALE = window.innerWidth <= 768 ? 0.68 : 0.72;
+  let attempts = 0;
+
+  function applyUniformScoreSize() {
+    attempts += 1;
+    const a = window.__atApi || window.alphaTabApi || window.atApi || (typeof api !== 'undefined' ? api : null);
+    if (!a || !a.settings) {
+      if (attempts < 40) setTimeout(applyUniformScoreSize, 200);
+      return;
+    }
+    try {
+      let changed = false;
+      if (a.settings.display && a.settings.display.scale !== TARGET_SCALE) {
+        a.settings.display.scale = TARGET_SCALE;
+        changed = true;
+      }
+      const r = a.settings.notation && a.settings.notation.resources;
+      if (r) {
+        const sizes = {
+          titleFont: 12,
+          subTitleFont: 10,
+          artistFont: 10,
+          transcriberFont: 9,
+          chordFont: 9,
+          markerFont: 9,
+          effectFont: 8
+        };
+        for (const [k, sz] of Object.entries(sizes)) {
+          if (r[k] && r[k].size !== sz) {
+            r[k].size = sz;
+            changed = true;
+          }
+        }
+      }
+      if (changed) {
+        if (typeof a.updateSettings === 'function') a.updateSettings();
+        if (a.score && typeof a.render === 'function') a.render();
+      }
+    } catch (_) {}
+    if (attempts < 15) setTimeout(applyUniformScoreSize, 400);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => setTimeout(applyUniformScoreSize, 250));
+})();
+</script>
+
+<!-- TabStudio folder picker (auth-gated), history & auto-hide -->
+<script>
+(function () {
+  const STORAGE_KEY = 'tabstudio_downloaded_tabs_v1';
+  let hideTimer = null;
+
+  function getApi() {
+    return window.__atApi || window.alphaTabApi || window.atApi || (typeof api !== 'undefined' ? api : null);
+  }
+
+  function showAuthNotice(msg) {
+    let n = document.getElementById('ts-auth-folder-notice');
+    if (!n) {
+      n = document.createElement('div');
+      n.id = 'ts-auth-folder-notice';
+      n.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:9999;background:#23262e;color:#e5e7eb;border:1px solid #4c8bf5;padding:8px 14px;border-radius:7px;font-size:11px;';
+      document.body.appendChild(n);
+    }
+    n.textContent = msg;
+    n.style.display = 'block';
+    clearTimeout(n._t);
+    n._t = setTimeout(() => { n.style.display = 'none'; }, 3500);
+  }
+
+  async function isLoggedIn() {
+    try {
+      const res = await fetch('/api/me', { credentials: 'include' });
+      if (!res.ok) return false;
+      const data = await res.json();
+      return Boolean(data && (data.user || data.email || data.id || data.username));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function recordDownloadedTab(fileName, source) {
+    if (!fileName) return;
+    try {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const filtered = list.filter(item => item.name !== fileName);
+      filtered.unshift({ name: fileName, source: source || 'local', openedAt: new Date().toISOString() });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered.slice(0, 50)));
+    } catch (_) {}
+  }
+
+  window.getTabStudioDownloadedTabs = function () {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (_) { return []; }
+  };
+
+  function hideTrackAndScoreSelectors() {
+    const selectors = [
+      '#track-select', 'select[id*="file"]', 'select[id*="score"]',
+      '.tracks-panel', '.track-panel', '.tracks-popover', '.track-menu',
+      '[class*="track-list"]', '[class*="tracks-drawer"]', '[id*="tracks-drawer"]'
+    ];
+    selectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => {
+        const txt = (el.textContent || '');
+        if (el.tagName === 'SELECT' || txt.includes('PISTES') || txt.includes('Saxophone')) {
+          el.dataset.tsPrevDisplay = el.dataset.tsPrevDisplay || el.style.display || '';
+          el.style.display = 'none';
+        }
+      });
+    });
+  }
+
+  function scheduleAutoHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hideTrackAndScoreSelectors, 3500);
+  }
+
+  function ensureFileInput() {
+    let input = document.getElementById('ts-gp-folder-input');
+    if (input) return input;
+    input = document.createElement('input');
+    input.type = 'file';
+    input.id = 'ts-gp-folder-input';
+    input.accept = '.gp,.gp3,.gp4,.gp5,.gpx,.cap,.tef';
+    input.style.display = 'none';
+    input.addEventListener('change', async () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const ok = await isLoggedIn();
+      if (!ok) {
+        input.value = '';
+        showAuthNotice('Connexion requise pour ouvrir et enregistrer des fichiers .gp.');
+        return;
+      }
+      const a = getApi();
+      if (a && typeof a.load === 'function') {
+        const buf = await file.arrayBuffer();
+        a.load(new Uint8Array(buf));
+      }
+      recordDownloadedTab(file.name, 'folder-picker');
+      hideTrackAndScoreSelectors();
+      scheduleAutoHide();
+      input.value = '';
+    });
+    document.body.appendChild(input);
+    return input;
+  }
+
+  function bindFolderButton() {
+    const input = ensureFileInput();
+    const candidates = Array.from(document.querySelectorAll('button, a, [role="button"]'));
+    const folderBtn = candidates.find(el => {
+      const label = ((el.title || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.innerHTML || '')).toLowerCase();
+      return label.includes('folder') || label.includes('dossier') || label.includes('fa-folder') || label.includes('bi-folder') || (el.querySelector('svg') && el.closest('.file-bar, .player-bar, .transport-bar, [class*="file"], [class*="title"]'));
+    });
+
+    if (folderBtn && !folderBtn.dataset.tsFolderBound) {
+      folderBtn.dataset.tsFolderBound = '1';
+      folderBtn.addEventListener('click', async (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        hideTrackAndScoreSelectors();
+        const ok = await isLoggedIn();
+        if (!ok) {
+          showAuthNotice('Réservé aux utilisateurs connectés : connecte-toi pour parcourir tes .gp.');
+          return;
+        }
+        input.click();
+      }, true);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    bindFolderButton();
+    scheduleAutoHide();
+    const a = getApi();
+    if (a && a.scoreLoaded && a.scoreLoaded.on) {
+      a.scoreLoaded.on(score => {
+        if (score && score.title) recordDownloadedTab(score.title + '.gp', 'player');
+        scheduleAutoHide();
+      });
+    }
+  });
+})();
+</script>
+
+
+<!-- TabStudio force 4 bars per row -->
+<script>
+(function () {
+  function enforceFourBars() {
+    const a = window.__atApi || window.alphaTabApi || window.atApi || (typeof api !== 'undefined' ? api : null);
+    if (!a || !a.settings || !a.settings.display) return;
+    let changed = false;
+    if (a.settings.display.barsPerRow !== 4) {
+      a.settings.display.barsPerRow = 4;
+      changed = true;
+    }
+    if (changed) {
+      try {
+        if (typeof a.updateSettings === 'function') a.updateSettings();
+        if (a.score && typeof a.render === 'function' && !a._tsFourBarsRendering) {
+          a._tsFourBarsRendering = true;
+          a.render();
+          setTimeout(() => { a._tsFourBarsRendering = false; }, 400);
+        }
+      } catch (_) {}
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(enforceFourBars, 350);
+    setTimeout(enforceFourBars, 1200);
+  });
+  window.addEventListener('resize', () => setTimeout(enforceFourBars, 200));
+})();
+</script>
+
 </body>
 </html>
