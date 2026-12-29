@@ -10,8 +10,10 @@ Application web de gestion, lecture et visualisation de tablatures de guitare, g
 - **Liens externes** : Soundslice, Buy Me a Coffee et profil Last.fm (`moussad`, lien direct sans clé API Pro requise).
 
 ## Démarrage rapide
+```bash
 cd ~/Desktop/projects/tabstudio
 python3 serve.py
+```
 
 Puis ouvrir `http://127.0.0.1:8000/player.html`.
 
